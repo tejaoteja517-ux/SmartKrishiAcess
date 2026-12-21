@@ -59,7 +59,7 @@
   <div class="card">
     <span class="pill pill-brown">Voice &amp; APMC Showcase</span>
     <h3 style="margin:0.6rem 0;color:var(--green-deep);">ಪ್ರಮುಖ ಬೆಳೆಗಳು (Covered Crops)</h3>
-    <div class="landing-crops" style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;margin-top:0.7rem;">
+    <div class="landing-crops" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.7rem;margin-top:0.7rem;">
       {% for c in popular_crops %}
         <div style="display:flex;align-items:center;gap:0.5rem;padding:0.45rem;border:1px solid var(--border-soft);border-radius:10px;background:#fafcf9;">
           <img src="{{ c.image_path }}" alt="{{ c.name_en }}" style="width:36px;height:36px;border-radius:8px;" />

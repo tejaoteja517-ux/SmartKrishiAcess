@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/mobile.css" />
   {% block head_extra %}{% endblock %}
 </head>
 <body class="{% if accessibility_mode %}accessibility-mode{% endif %}">
@@ -51,6 +52,46 @@
   <main class="container">
     {% block content %}{% endblock %}
   </main>
+
+  {% if farmer %}
+    <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+      {% if not accessibility_mode %}
+        <a href="/dashboard" class="mobile-nav-item {% if active_page=='dashboard' %}active{% endif %}">
+          <span class="mobile-nav-icon">⌂</span><span>ಮುಖಪುಟ</span>
+        </a>
+        <a href="/assistant" class="mobile-nav-item {% if active_page=='assistant' %}active{% endif %}">
+          <span class="mobile-nav-icon">🎙️</span><span>ಸಹಾಯಕ</span>
+        </a>
+        <a href="/compare" class="mobile-nav-item {% if active_page=='compare' %}active{% endif %}">
+          <span class="mobile-nav-icon">▥</span><span>ಹೋಲಿಕೆ</span>
+        </a>
+        <a href="/agri-info" class="mobile-nav-item {% if active_page=='agri_info' %}active{% endif %}">
+          <span class="mobile-nav-icon">🌱</span><span>ಮಾಹಿತಿ</span>
+        </a>
+        <button type="button" class="mobile-nav-item mobile-more-button" aria-expanded="false" aria-controls="mobile-more-panel">
+          <span class="mobile-nav-icon">•••</span><span>ಇನ್ನಷ್ಟು</span>
+        </button>
+      {% else %}
+        <a href="/dashboard" class="mobile-nav-item"><span class="mobile-nav-icon">⌂</span><span>ಮುಖಪುಟ</span></a>
+        <a href="/assistant?mode=normal" class="mobile-nav-item active"><span class="mobile-nav-icon">↩</span><span>ಸಾಮಾನ್ಯ ಮೋಡ್</span></a>
+      {% endif %}
+    </nav>
+
+    {% if not accessibility_mode %}
+      <div id="mobile-more-panel" class="mobile-more-panel" aria-hidden="true">
+        <a href="/schemes" class="{% if active_page=='schemes' %}active{% endif %}"><span>🏛️</span> ಯೋಜನೆಗಳು</a>
+        <a href="/alerts" class="{% if active_page=='alerts' %}active{% endif %}"><span>🔔</span> ಎಚ್ಚರಿಕೆಗಳು{% if unread_alerts and unread_alerts > 0 %}<b>{{ unread_alerts }}</b>{% endif %}</a>
+        <a href="/profile" class="{% if active_page=='profile' %}active{% endif %}"><span>👤</span> ಪ್ರೊಫೈಲ್</a>
+        <a href="/logout"><span>🚪</span> ನಿರ್ಗಮಿಸಿ</a>
+      </div>
+    {% endif %}
+  {% else %}
+    <nav class="mobile-bottom-nav mobile-public-nav" aria-label="Mobile navigation">
+      <a href="/" class="mobile-nav-item {% if active_page=='home' %}active{% endif %}"><span class="mobile-nav-icon">⌂</span><span>ಮುಖಪುಟ</span></a>
+      <a href="/login" class="mobile-nav-item"><span class="mobile-nav-icon">👤</span><span>ರೈತ ಲಾಗಿನ್</span></a>
+      <a href="/admin/login" class="mobile-nav-item"><span class="mobile-nav-icon">🔐</span><span>Admin</span></a>
+    </nav>
+  {% endif %}
 
   <footer class="footer">
     <div><strong>Smart Krishi Access</strong></div>

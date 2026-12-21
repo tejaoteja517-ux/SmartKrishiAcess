@@ -30,6 +30,32 @@ function confirmDelete(form, label) {
   return window.confirm(`Are you sure you want to delete: ${label}? This action will be recorded in audit history.`);
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  const moreButton = document.querySelector(".mobile-more-button");
+  const morePanel = document.getElementById("mobile-more-panel");
+  if (!moreButton || !morePanel) return;
+
+  const closeMore = () => {
+    morePanel.classList.remove("open");
+    morePanel.setAttribute("aria-hidden", "true");
+    moreButton.setAttribute("aria-expanded", "false");
+  };
+
+  moreButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const isOpen = morePanel.classList.toggle("open");
+    morePanel.setAttribute("aria-hidden", String(!isOpen));
+    moreButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!morePanel.contains(event.target) && event.target !== moreButton) closeMore();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMore();
+  });
+});
+
 /* Site-wide Text-to-Speech (TTS) engine for every page, section, step, and result */
 (function () {
   let activeBtn = null;
