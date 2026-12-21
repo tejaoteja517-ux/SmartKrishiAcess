@@ -516,3 +516,86 @@ body.accessibility-mode input {
   color: var(--text-muted);
   font-size: 0.88rem;
 }
+
+/* Responsive layouts: keep the desktop presentation roomy, while using the
+   full available width on phones and tablets. */
+@media (max-width: 760px) {
+  .topbar-inner {
+    align-items: flex-start;
+    padding: 0.65rem max(0.85rem, env(safe-area-inset-right)) 0.65rem max(0.85rem, env(safe-area-inset-left));
+  }
+
+  .nav-links {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+  }
+
+  .container {
+    width: 100%;
+    padding: 1rem max(0.85rem, env(safe-area-inset-right)) 2.5rem max(0.85rem, env(safe-area-inset-left));
+  }
+
+  .hero {
+    padding: 2.2rem 1.15rem;
+  }
+
+  .hero h1 {
+    font-size: 1.75rem !important;
+  }
+
+  .landing-crops {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .agri-filter {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .agri-filter > * {
+    min-width: 0;
+  }
+
+  .profile-details {
+    grid-template-columns: 1fr !important;
+  }
+
+  .card { overflow-wrap: anywhere; }
+
+  .table-wrap {
+    max-width: calc(100vw - 1.7rem);
+  }
+
+  img, video {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand > div:last-child {
+    max-width: calc(100vw - 5.5rem);
+  }
+
+  .landing-crops,
+  .agri-filter {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero {
+    padding: 1.75rem 1rem;
+  }
+
+  .hero h1 {
+    font-size: 1.55rem !important;
+  }
+
+  .btn {
+    max-width: 100%;
+  }
+}
