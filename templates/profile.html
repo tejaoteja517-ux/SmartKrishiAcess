@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}ರೈತ ಪ್ರೊಫೈಲ್ | Farmer Profile — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto;">
+  <div class="card card-cream">
+    <h1 style="margin-top:0;color:var(--green-deep);">👤 ರೈತ ಪ್ರೊಫೈಲ್ (Farmer Profile)</h1>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1.2rem;">
+      <div><strong>ಹೆಸರು (Name):</strong><br/>{{ farmer.name }}</div>
+      <div><strong>ಮೊಬೈಲ್ (Mobile):</strong><br/>{{ farmer.mobile }}</div>
+      <div><strong>ಪ್ರಸ್ತುತ ಜಿಲ್ಲೆ (District):</strong><br/>{{ farmer.district_name_kn }} ({{ farmer.district_name_en }})</div>
+      <div><strong>ಧ್ವನಿ ಸುಲಭ ಮೋಡ್:</strong><br/>{% if farmer.accessibility_mode %}ಸಕ್ರಿಯವಾಗಿದೆ (On){% else %}ಸಾಮಾನ್ಯ (Off){% endif %}</div>
+    </div>
+
+    <form method="post" action="/farmer/district" style="margin-bottom:1rem;">
+      <input type="hidden" name="next_url" value="/profile" />
+      <label class="form-label" for="prof-dist">ಡೀಫಾಲ್ಟ್ ಜಿಲ್ಲೆಯನ್ನು ಬದಲಾಯಿಸಿ (Change Default District)</label>
+      <div style="display:flex;gap:0.6rem;">
+        <select id="prof-dist" name="district_id">
+          {% for d in districts %}
+            <option value="{{ d.id }}" {% if d.id == farmer.district_id %}selected{% endif %}>{{ d.name_kn }} ({{ d.name_en }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">ಉಳಿಸಿ</button>
+      </div>
+    </form>
+
+    <form method="post" action="/farmer/accessibility">
+      <input type="hidden" name="next_url" value="/profile" />
+      <input type="hidden" name="enabled" value="{% if farmer.accessibility_mode %}0{% else %}1{% endif %}" />
+      <button type="submit" class="btn btn-gold">
+        ♿ {% if farmer.accessibility_mode %}ಸುಲಭ ಧ್ವನಿ ಮೋಡ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ{% else %}ಸುಲಭ ಧ್ವನಿ ಮೋಡ್ ಸಕ್ರಿಯಗೊಳಿಸಿ{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

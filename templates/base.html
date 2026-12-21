@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Smart Krishi Access | ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಆಕ್ಸೆಸ್{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% if accessibility_mode %}accessibility-mode{% endif %}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% if farmer %}/dashboard{% else %}/{% endif %}" class="brand">
+        <div class="brand-badge">🌾</div>
+        <div>
+          <div style="font-size:1.05rem;line-height:1.15;">ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಆಕ್ಸೆಸ್</div>
+          <div style="font-size:0.74rem;color:var(--text-muted);font-weight:600;">Smart Krishi Access</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        {% if farmer %}
+          {% if not accessibility_mode %}
+            <a href="/dashboard" class="nav-link {% if active_page=='dashboard' %}active{% endif %}">🏠 ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</a>
+            <a href="/assistant" class="nav-link {% if active_page=='assistant' %}active{% endif %}">🎙️ ಕನ್ನಡ ಸಹಾಯಕ</a>
+            <a href="/compare" class="nav-link {% if active_page=='compare' %}active{% endif %}">📊 ಬೆಲೆ ಹೋಲಿಕೆ</a>
+            <a href="/agri-info" class="nav-link {% if active_page=='agri_info' %}active{% endif %}">🌱 ಕೃಷಿ ಮಾಹಿತಿ</a>
+            <a href="/schemes" class="nav-link {% if active_page=='schemes' %}active{% endif %}">🏛️ ಯೋಜನೆಗಳು</a>
+            <a href="/alerts" class="nav-link {% if active_page=='alerts' %}active{% endif %}">
+              🔔 ಎಚ್ಚರಿಕೆಗಳು
+              {% if unread_alerts and unread_alerts > 0 %}<span class="badge-count">{{ unread_alerts }}</span>{% endif %}
+            </a>
+            <a href="/profile" class="nav-link {% if active_page=='profile' %}active{% endif %}">👤 {{ farmer.name }}</a>
+            <a href="/logout" class="nav-link">🚪 ನಿರ್ಗಮಿಸಿ</a>
+          {% else %}
+            <a href="/dashboard" class="nav-link">🏠 ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</a>
+            <a href="/assistant?mode=normal" class="nav-link active">ಸಾಮಾನ್ಯ ಮೋಡ್‌ಗೆ ಹಿಂತಿರುಗಿ (Normal Mode)</a>
+          {% endif %}
+        {% else %}
+          <a href="/" class="nav-link {% if active_page=='home' %}active{% endif %}">ಮುಖಪುಟ</a>
+          <a href="/login" class="btn btn-primary btn-sm">ರೈತ ಲಾಗಿನ್ (Farmer Login)</a>
+          <a href="/admin/login" class="nav-link">🔐 Admin</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div><strong>Smart Krishi Access</strong></div>
+    <div style="margin-top:4px;"><strong>ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಆಕ್ಸೆಸ್</strong></div>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

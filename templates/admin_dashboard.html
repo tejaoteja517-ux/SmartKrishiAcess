@@ -1,0 +1,84 @@
+{% extends "admin_base.html" %}
+{% block title %}Admin Dashboard — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">Admin Dashboard Summary</h1>
+
+<div class="grid grid-4" style="margin-bottom:1.3rem;">
+  <div class="card card-cream">
+    <div style="color:var(--text-muted);font-size:0.85rem;">Daily Price Records</div>
+    <h2 style="margin:0.25rem 0;color:var(--green-deep);">{{ stats.counts.prices }}</h2>
+    <small>{{ stats.counts.crops }} Crops • {{ stats.counts.apmcs }} APMCs</small>
+  </div>
+  <div class="card card-cream">
+    <div style="color:var(--text-muted);font-size:0.85rem;">Registered Farmers</div>
+    <h2 style="margin:0.25rem 0;color:var(--green-deep);">{{ stats.counts.farmers }}</h2>
+    <small>Across {{ stats.counts.districts }} Districts</small>
+  </div>
+  <div class="card card-cream">
+    <div style="color:var(--text-muted);font-size:0.85rem;">Assistant Queries</div>
+    <h2 style="margin:0.25rem 0;color:var(--green-deep);">{{ stats.counts.queries }}</h2>
+    <small>Avg Latency: {{ stats.counts.avg_latency_ms }} ms</small>
+  </div>
+  <div class="card card-cream">
+    <div style="color:var(--text-muted);font-size:0.85rem;">Knowledge &amp; Alerts</div>
+    <h2 style="margin:0.25rem 0;color:var(--green-deep);">{{ stats.counts.schemes }} Schemes</h2>
+    <small>{{ stats.counts.faqs }} FAQs • {{ stats.counts.alerts }} Active Alerts</small>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:1.3rem;">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">Assistant Query Statistics (By Intent)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Detected Intent</th><th>Count</th><th>Avg Latency</th></tr></thead>
+        <tbody>
+          {% for row in stats.intent_stats %}
+            <tr><td><strong>{{ row.detected_intent }}</strong></td><td>{{ row.cnt }}</td><td>{{ row.avg_ms }} ms</td></tr>
+          {% else %}
+            <tr><td colspan="3">No assistant queries logged yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">Farmer Activity by District</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>District</th><th>Kannada</th><th>Farmers</th></tr></thead>
+        <tbody>
+          {% for fd in stats.farmer_district_summary %}
+            <tr><td>{{ fd.name_en }}</td><td>{{ fd.name_kn }}</td><td><strong>{{ fd.farmer_count }}</strong></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;color:var(--green-deep);">Recent Farmer Assistant Queries</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Farmer</th><th>Raw Query</th><th>Intent</th><th>Confidence</th><th>Latency</th><th>Time</th></tr></thead>
+      <tbody>
+        {% for q in stats.recent_queries %}
+          <tr>
+            <td>{{ q.farmer_name or 'Guest' }}</td>
+            <td>{{ q.user_query_raw }}</td>
+            <td><span class="pill pill-green">{{ q.detected_intent }}</span></td>
+            <td>{{ (q.confidence_score * 100)|int }}%</td>
+            <td>{{ q.latency_ms }} ms</td>
+            <td>{{ q.created_at }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">No queries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

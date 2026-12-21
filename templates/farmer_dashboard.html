@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}ರೈತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ | {{ farmer.district_name_kn }} — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div class="card card-green" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+  <div>
+    <span class="pill">📍 ನಿಮ್ಮ ಜಿಲ್ಲೆ: {{ farmer.district_name_kn }} ({{ farmer.district_name_en }})</span>
+    <h1 style="margin:0.55rem 0 0.25rem;font-size:1.65rem;">ನಮಸ್ಕಾರ, {{ farmer.name }}! 🌾</h1>
+    <p style="margin:0;opacity:0.92;font-size:0.95rem;">
+      {% if summary.latest_date %}
+        {{ farmer.district_name_kn }} ಜಿಲ್ಲೆಯ ಮಾರುಕಟ್ಟೆ ಸಾರಾಂಶ — ಇತ್ತೀಚಿನ ದರ ದಿನಾಂಕ: <strong>{{ summary.latest_date }}</strong>
+        {% if summary.is_today %}(ಇಂದಿನ ದರ){% else %}(ಲಭ್ಯವಿರುವ ಇತ್ತೀಚಿನ ದಾಖಲೆ){% endif %}
+      {% else %}
+        ನಿಮ್ಮ ಜಿಲ್ಲೆಯಲ್ಲಿ ಪ್ರಸ್ತುತ ಬೆಲೆ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.
+      {% endif %}
+    </p>
+  </div>
+
+  <form method="post" action="/farmer/district" style="display:flex;gap:0.5rem;align-items:center;background:rgba(255,255,255,0.14);padding:0.55rem 0.75rem;border-radius:12px;">
+    <input type="hidden" name="next_url" value="/dashboard" />
+    <select name="district_id" aria-label="Switch district" style="width:auto;min-width:170px;padding:0.45rem 0.6rem;">
+      {% for d in districts %}
+        <option value="{{ d.id }}" {% if d.id == farmer.district_id %}selected{% endif %}>{{ d.name_kn }} ({{ d.name_en }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-gold btn-sm">ಜಿಲ್ಲೆ ಬದಲಿಸಿ</button>
+  </form>
+</div>
+
+{% if notifications %}
+  <div class="alert alert-warning" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div>
+      <strong>🔔 ಬೆಲೆ ಎಚ್ಚರಿಕೆ ಸೂಚನೆ:</strong> {{ notifications[0].message_kn }}
+    </div>
+    <a href="/alerts" class="btn btn-sm btn-outline">ಎಲ್ಲಾ ಎಚ್ಚರಿಕೆಗಳು ನೋಡಿ</a>
+  </div>
+{% endif %}
+
+<!-- Quick Shortcuts -->
+<div class="grid grid-4" style="margin-bottom:1.3rem;">
+  <a href="/assistant" class="card card-hover" style="text-decoration:none;color:inherit;border-left:5px solid var(--green-primary);">
+    <div style="font-size:1.6rem;">🎙️</div>
+    <div style="font-weight:800;margin-top:0.3rem;">ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ</div>
+    <div style="font-size:0.84rem;color:var(--text-muted);">Ask crop prices &amp; schemes</div>
+  </a>
+  <a href="/compare" class="card card-hover" style="text-decoration:none;color:inherit;border-left:5px solid var(--gold-harvest);">
+    <div style="font-size:1.6rem;">📊</div>
+    <div style="font-weight:800;margin-top:0.3rem;">ಎಪಿಎಂಸಿ ಬೆಲೆ ಹೋಲಿಕೆ</div>
+    <div style="font-size:0.84rem;color:var(--text-muted);">Compare APMC markets</div>
+  </a>
+  <a href="/agri-info" class="card card-hover" style="text-decoration:none;color:inherit;border-left:5px solid var(--green-leaf);">
+    <div style="font-size:1.6rem;">🌱</div>
+    <div style="font-weight:800;margin-top:0.3rem;">ಕೃಷಿ ಮಾಹಿತಿ</div>
+    <div style="font-size:0.84rem;color:var(--text-muted);">Cultivation, pests &amp; soil</div>
+  </a>
+  <a href="/schemes" class="card card-hover" style="text-decoration:none;color:inherit;border-left:5px solid var(--brown-earth);">
+    <div style="font-size:1.6rem;">🏛️</div>
+    <div style="font-weight:800;margin-top:0.3rem;">ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು</div>
+    <div style="font-size:0.84rem;color:var(--text-muted);">PM-KISAN, PMFBY &amp; subsidies</div>
+  </a>
+</div>
+
+<!-- Highest & Lowest + Market Summary -->
+<div class="grid grid-3" style="margin-bottom:1.3rem;">
+  <div class="card card-cream">
+    <span class="pill pill-green">📈 ಅತಿ ಹೆಚ್ಚಿನ ಬೆಲೆ ({{ farmer.district_name_kn }})</span>
+    {% if summary.highest_price %}
+      <h2 style="margin:0.5rem 0 0.2rem;color:var(--green-deep);">₹{{ "{:,.0f}".format(summary.highest_price.modal_price) }} / {{ summary.highest_price.unit }}</h2>
+      <div style="font-weight:700;">{{ summary.highest_price.crop_kn }} ({{ summary.highest_price.crop_en }})</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">{{ summary.highest_price.apmc_kn }} • {{ summary.highest_price.price_date }}</div>
+    {% else %}
+      <p style="color:var(--text-muted);">ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-cream">
+    <span class="pill pill-brown">📉 ಅತಿ ಕಡಿಮೆ ಬೆಲೆ ({{ farmer.district_name_kn }})</span>
+    {% if summary.lowest_price %}
+      <h2 style="margin:0.5rem 0 0.2rem;color:var(--brown-earth);">₹{{ "{:,.0f}".format(summary.lowest_price.modal_price) }} / {{ summary.lowest_price.unit }}</h2>
+      <div style="font-weight:700;">{{ summary.lowest_price.crop_kn }} ({{ summary.lowest_price.crop_en }})</div>
+      <div style="font-size:0.85rem;color:var(--text-muted);">{{ summary.lowest_price.apmc_kn }} • {{ summary.lowest_price.price_date }}</div>
+    {% else %}
+      <p style="color:var(--text-muted);">ದಾಖಲೆ ಲಭ್ಯವಿಲ್ಲ</p>
+    {% endif %}
+  </div>
+
+  <div class="card card-cream">
+    <span class="pill pill-gold">♿ ಸುಲಭ ಧ್ವನಿ ಮೋಡ್ (Accessibility)</span>
+    <p style="font-size:0.9rem;margin:0.55rem 0;">ದೊಡ್ಡ ಬಟನ್‌ಗಳು, ದೊಡ್ಡ ಕನ್ನಡ ಅಕ್ಷರಗಳು ಮತ್ತು ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನಕ್ಕಾಗಿ:</p>
+    <a href="/assistant?mode=accessibility" class="btn btn-primary btn-sm">ಸುಲಭ ಧ್ವನಿ ಸಹಾಯಕ ತೆರೆಯಿರಿ</a>
+  </div>
+</div>
+
+<!-- Popular Crop Price Cards in Farmer's District -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+  <h2 style="margin:0;color:var(--green-deep);">{{ farmer.district_name_kn }} ಜಿಲ್ಲೆಯ ಪ್ರಮುಖ ಬೆಳೆ ದರಗಳು</h2>
+  <span style="font-size:0.82rem;color:var(--text-muted);">Showing district-specific records only</span>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:1.5rem;">
+  {% for item in summary.popular_prices %}
+    <div class="card card-hover" style="display:flex;gap:0.85rem;align-items:flex-start;">
+      <img src="{{ item.image_path }}" alt="{{ item.crop_en }}" class="crop-thumb" />
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+          <a href="/crops/{{ item.crop_id }}" style="font-weight:800;font-size:1.03rem;color:var(--green-deep);">{{ item.crop_kn }} ({{ item.crop_en }})</a>
+          <span class="pill {% if item.display_source == 'Agmarknet' %}pill-green{% else %}pill-gold{% endif %}" style="font-size:0.7rem;">{{ item.display_source }}</span>
+        </div>
+        <div style="font-size:1.25rem;font-weight:800;color:var(--green-primary);margin:0.2rem 0;">
+          ₹{{ "{:,.0f}".format(item.modal_price) }} <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">/ {{ item.unit }}</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--text-muted);">
+          ಕನಿಷ್ಠ ₹{{ "{:,.0f}".format(item.min_price) }} – ಗರಿಷ್ಠ ₹{{ "{:,.0f}".format(item.max_price) }}<br/>
+          {{ item.apmc_kn }} • {{ item.price_date }}
+        </div>
+        <div style="margin-top:0.45rem;">
+          <a href="/compare?crop_id={{ item.crop_id }}" class="btn btn-sm btn-outline">ಹೋಲಿಸಿ (Compare)</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card"><p>ಈ ಜಿಲ್ಲೆಗೆ ಇನ್ನೂ ಬೆಳೆ ದರ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</p></div>
+  {% endfor %}
+</div>
+
+<!-- Observed Price Movements & Recent Assistant Conversations -->
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">📊 ಹಿಂದಿನ ದರಗಳಿಗೆ ಹೋಲಿಸಿದರೆ ಬದಲಾವಣೆ (Observed Movement)</h3>
+    <p style="font-size:0.8rem;color:var(--text-muted);margin-top:-0.4rem;">ಇದು ದಾಖಲಿತ ಹಳೆಯ ದರಗಳ ಹೋಲಿಕೆಯಾಗಿದೆ (ಭವಿಷ್ಯದ ಬೆಲೆ ಊಹೆಯಲ್ಲ).</p>
+    {% if summary.price_movements %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ಬೆಳೆ</th><th>ಇತ್ತೀಚಿನ ದರ</th><th>ಹಿಂದಿನ ದರ</th><th>ಬದಲಾವಣೆ</th></tr></thead>
+          <tbody>
+            {% for m in summary.price_movements %}
+              <tr>
+                <td><strong>{{ m.crop_kn }}</strong></td>
+                <td>₹{{ "{:,.0f}".format(m.current_price) }}<br/><small>{{ m.current_date }}</small></td>
+                <td>₹{{ "{:,.0f}".format(m.previous_price) }}<br/><small>{{ m.previous_date }}</small></td>
+                <td>
+                  {% if m.direction == 'increased' %}
+                    <span class="pill pill-green">▲ +{{ m.pct_change }}%</span>
+                  {% elif m.direction == 'decreased' %}
+                    <span class="pill pill-red">▼ {{ m.pct_change }}%</span>
+                  {% else %}
+                    <span class="pill pill-brown">0%</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">ಹೋಲಿಕೆಗೆ ಹಿಂದಿನ ದಿನಗಳ ದರಗಳು ಲಭ್ಯವಿಲ್ಲ.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin-top:0;color:var(--green-deep);">💬 ಇತ್ತೀಚಿನ ಸಹಾಯಕ ಸಂಭಾಷಣೆಗಳು</h3>
+      <a href="/assistant" class="btn btn-sm btn-primary">ಪ್ರಶ್ನೆ ಕೇಳಿ</a>
+    </div>
+    {% if recent_chats %}
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        {% for c in recent_chats %}
+          <div style="padding:0.65rem;border:1px solid var(--border-soft);border-radius:10px;background:#fafcf9;">
+            <div style="font-weight:700;font-size:0.9rem;">❓ {{ c.user_query_raw }}</div>
+            <div style="font-size:0.84rem;color:var(--text-muted);margin-top:0.2rem;">{{ c.response_text_kn[:120] }}{% if c.response_text_kn|length > 120 %}...{% endif %}</div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿಲ್ಲ. ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕವನ್ನು ಪ್ರಯತ್ನಿಸಿ!</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

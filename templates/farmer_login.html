@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}ರೈತ ಲಾಗಿನ್ | Farmer Login — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div style="max-width:520px;margin:1.5rem auto;">
+  <div class="card card-cream" style="padding:1.8rem;">
+    <span class="pill pill-green">ಸರಳ ರೈತ ಪ್ರವೇಶ • No Email or Password Required</span>
+    <h1 style="font-size:1.55rem;color:var(--green-deep);margin:0.7rem 0 0.3rem;">ರೈತ ಲಾಗಿನ್ / ನೋಂದಣಿ</h1>
+    <p style="color:var(--text-muted);font-size:0.93rem;margin-bottom:1.25rem;">
+      ನಿಮ್ಮ ಜಿಲ್ಲೆಯ ದೈನಂದಿನ ಬೆಳೆ ಬೆಲೆಗಳು ಮತ್ತು ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕವನ್ನು ಪಡೆಯಲು ಕೆಳಗಿನ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.
+    </p>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/login">
+      <div class="form-group">
+        <label class="form-label" for="farmer-name">ರೈತರ ಹೆಸರು (Farmer Name) *</label>
+        <input id="farmer-name" name="name" type="text" required minlength="2" maxlength="80"
+               value="{{ form_name or '' }}" placeholder="ಉದಾ: ರಮೇಶ್ ಗೌಡ" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="farmer-mobile">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (10-Digit Mobile Number) *</label>
+        <input id="farmer-mobile" name="mobile" type="text" required pattern="[6-9][0-9]{9}" maxlength="12"
+               value="{{ form_mobile or '' }}" placeholder="ಉದಾ: 9876543210" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="farmer-district">ಜಿಲ್ಲೆ ಆಯ್ಕೆ ಮಾಡಿ (Select District) *</label>
+        <select id="farmer-district" name="district_id" required>
+          <option value="">-- ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ --</option>
+          {% for d in districts %}
+            <option value="{{ d.id }}" {% if form_district_id and form_district_id == d.id %}selected{% endif %}>
+              {{ d.name_kn }} ({{ d.name_en }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.8rem;font-size:1.02rem;">
+        ✅ ಮುಂದುವರಿಯಿರಿ (Enter Farmer Dashboard)
+      </button>
+    </form>
+
+    <div class="alert alert-info" style="margin-top:1.2rem;margin-bottom:0;font-size:0.84rem;">
+      <strong>Deployment Note:</strong> For college demonstration, farmer access uses Name, Mobile Number, and District only. In a real production deployment, SMS OTP verification should be added to verify mobile ownership.
+    </div>
+  </div>
+</div>
+{% endblock %}

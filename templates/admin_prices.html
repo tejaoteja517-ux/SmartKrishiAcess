@@ -1,0 +1,174 @@
+{% extends "admin_base.html" %}
+{% block title %}Manage Crop Prices &amp; CSV — Smart Krishi Admin{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">Daily Crop Prices &amp; Instant Assistant Sync</h1>
+
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+
+<div class="grid grid-2" style="margin-bottom:1.3rem;">
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add / Update Daily Crop Price</h3>
+    <p style="font-size:0.84rem;color:var(--text-muted);">Saving immediately updates SQLite, invalidates caches, checks farmer price alerts, and is live for the next assistant query.</p>
+    <form method="post" action="/admin/prices/upsert" id="price-upsert-form">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="p-crop">Crop *</label>
+          <select id="p-crop" name="crop_id" required>
+            {% for c in crops %}<option value="{{ c.id }}">{{ c.name_en }} ({{ c.name_kn }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-apmc">APMC Market *</label>
+          <select id="p-apmc" name="apmc_id" required>
+            {% for a in apmcs %}<option value="{{ a.id }}">{{ a.name_en }} — {{ a.district_en }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label class="form-label" for="p-min">Min ₹ *</label>
+          <input id="p-min" type="number" step="1" min="0" name="min_price" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-mod">Modal ₹ *</label>
+          <input id="p-mod" type="number" step="1" min="0" name="modal_price" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-max">Max ₹ *</label>
+          <input id="p-max" type="number" step="1" min="0" name="max_price" required />
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label class="form-label" for="p-unit">Unit</label>
+          <input id="p-unit" type="text" name="unit" value="Quintal" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-date">Price Date *</label>
+          <input id="p-date" type="date" name="price_date" value="{{ today_iso }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="p-src">Source</label>
+          <input id="p-src" type="text" name="source_label" value="Admin Manual Entry" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="p-note">Audit Note</label>
+        <input id="p-note" type="text" name="note" placeholder="Optional reason for update" />
+      </div>
+      <button type="submit" class="btn btn-primary">Save &amp; Sync Immediately</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">Import Structured Prices via CSV</h3>
+    <p style="font-size:0.86rem;color:var(--text-muted);">
+      Required columns: <code>crop_name, apmc_code, min_price, max_price, modal_price, price_date</code><br/>
+      Optional columns: <code>unit, source_label</code>
+    </p>
+    <form method="post" action="/admin/prices/import-csv" enctype="multipart/form-data">
+      <div class="form-group">
+        <label class="form-label" for="csv-upload">Select .csv file</label>
+        <input id="csv-upload" type="file" name="csv_file" accept=".csv" required />
+      </div>
+      <button type="submit" class="btn btn-brown">Upload &amp; Import CSV</button>
+    </form>
+    <div style="margin-top:1rem;padding:0.75rem;background:#fafcf9;border:1px solid var(--border-soft);border-radius:10px;font-size:0.8rem;">
+      <strong>Sample CSV format:</strong><br/>
+      <code>crop_name,apmc_code,min_price,max_price,modal_price,unit,price_date,source_label</code><br/>
+      <code>Tomato,APMC-MYS-01,1800,2500,2200,Quintal,{{ today_iso }},Karnataka APMC Feed</code>
+    </div>
+  </div>
+</div>
+
+<!-- Filter & Search -->
+<form method="get" action="/admin/prices" class="card" style="display:flex;gap:0.65rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem;">
+  <div style="flex:1;min-width:170px;">
+    <label class="form-label">Search</label>
+    <input type="text" name="search" value="{{ search }}" placeholder="Crop, APMC or District..." />
+  </div>
+  <div>
+    <label class="form-label">District</label>
+    <select name="district_id">
+      <option value="">All Districts</option>
+      {% for d in districts %}<option value="{{ d.id }}" {% if selected_district_id == d.id %}selected{% endif %}>{{ d.name_en }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label">Crop</label>
+    <select name="crop_id">
+      <option value="">All Crops</option>
+      {% for c in crops %}<option value="{{ c.id }}" {% if selected_crop_id == c.id %}selected{% endif %}>{{ c.name_en }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label">Sort</label>
+    <select name="sort_by">
+      <option value="price_date" {% if sort_by=='price_date' %}selected{% endif %}>Date</option>
+      <option value="modal_price" {% if sort_by=='modal_price' %}selected{% endif %}>Modal Price</option>
+      <option value="crop" {% if sort_by=='crop' %}selected{% endif %}>Crop</option>
+      <option value="district" {% if sort_by=='district' %}selected{% endif %}>District</option>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Filter</button>
+</form>
+
+<!-- Paginated Price Table -->
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
+    <strong>Showing {{ prices_page['items']|length }} of {{ prices_page.total }} records (Page {{ prices_page.page }} / {{ prices_page.total_pages }})</strong>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Crop</th><th>District</th><th>APMC</th><th>Min</th><th>Modal</th><th>Max</th><th>Date</th><th>Source</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in prices_page['items'] %}
+          <tr>
+            <td><strong>{{ p.crop_en }}</strong> ({{ p.crop_kn }})</td>
+            <td>{{ p.district_en }}</td>
+            <td>{{ p.apmc_en }}</td>
+            <td>₹{{ "{:,.0f}".format(p.min_price) }}</td>
+            <td><strong>₹{{ "{:,.0f}".format(p.modal_price) }}</strong>/{{ p.unit }}</td>
+            <td>₹{{ "{:,.0f}".format(p.max_price) }}</td>
+            <td>{{ p.price_date }}</td>
+            <td><small>{{ p.source_label }}</small></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-sm btn-outline"
+                onclick="fillPriceForm({{ p.crop_id }}, {{ p.apmc_id }}, {{ p.min_price }}, {{ p.modal_price }}, {{ p.max_price }}, '{{ p.unit }}', '{{ p.price_date }}')">Edit</button>
+              <form method="post" action="/admin/prices/{{ p.id }}/delete" style="display:inline;" onsubmit="return confirmDelete(this, '{{ p.crop_en }} on {{ p.price_date }}')">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.8rem;">
+    {% if prices_page.page > 1 %}
+      <a class="btn btn-sm btn-outline" href="/admin/prices?page={{ prices_page.page - 1 }}&search={{ search }}&district_id={{ selected_district_id or '' }}&crop_id={{ selected_crop_id or '' }}&sort_by={{ sort_by }}">← Prev</a>
+    {% endif %}
+    {% if prices_page.page < prices_page.total_pages %}
+      <a class="btn btn-sm btn-outline" href="/admin/prices?page={{ prices_page.page + 1 }}&search={{ search }}&district_id={{ selected_district_id or '' }}&crop_id={{ selected_crop_id or '' }}&sort_by={{ sort_by }}">Next →</a>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function fillPriceForm(cropId, apmcId, minP, modP, maxP, unit, pDate) {
+  document.getElementById("p-crop").value = cropId;
+  document.getElementById("p-apmc").value = apmcId;
+  document.getElementById("p-min").value = minP;
+  document.getElementById("p-mod").value = modP;
+  document.getElementById("p-max").value = maxP;
+  document.getElementById("p-unit").value = unit;
+  document.getElementById("p-date").value = pDate;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("Loaded row into edit form above.", "info");
+}
+</script>
+{% endblock %}

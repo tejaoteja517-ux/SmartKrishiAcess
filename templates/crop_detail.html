@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ crop.name_kn }} ({{ crop.name_en }}) — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div class="card card-cream" style="display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap;margin-bottom:1.3rem;">
+  <img src="{{ crop.image_path }}" alt="{{ crop.name_en }}" style="width:96px;height:96px;border-radius:18px;" />
+  <div style="flex:1;min-width:240px;">
+    <span class="pill pill-green">{{ crop.category_kn }} ({{ crop.category_en }})</span>
+    <h1 style="margin:0.4rem 0 0.25rem;color:var(--green-deep);">{{ crop.name_kn }} ({{ crop.name_en }})</h1>
+    <p style="margin:0 0 0.5rem;">{{ crop.description_kn }}</p>
+    <div style="font-size:0.84rem;color:var(--text-muted);">
+      ಸಾಮಾನ್ಯ ಘಟಕ: <strong>{{ crop.default_unit }}</strong> • ಪರ್ಯಾಯ ಹೆಸರುಗಳು:
+      {% for a in crop.aliases[:8] %}<span class="pill pill-brown" style="font-size:0.74rem;margin:2px;">{{ a.alias }}</span>{% endfor %}
+    </div>
+  </div>
+  <a href="/compare?crop_id={{ crop.id }}" class="btn btn-primary">📊 ಎಪಿಎಂಸಿ ಬೆಲೆ ಹೋಲಿಕೆ</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">ಸಾಗುವಳಿ ಮತ್ತು ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ</h3>
+    {% for g in crop.guides %}
+      <div style="margin-bottom:1rem;padding-bottom:0.9rem;border-bottom:1px solid var(--border-soft);">
+        <span class="pill pill-green">{{ g.category_kn }}</span>
+        <h4 style="margin:0.4rem 0;">{{ g.title_kn }}</h4>
+        <div style="white-space:pre-line;font-size:0.92rem;">{{ g.content_kn }}</div>
+        <small style="color:var(--text-muted);">ಮೂಲ: {{ g.source_name }} | {{ g.last_verified_date }}</small>
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">ಈ ಬೆಳೆಗೆ ಪ್ರತ್ಯೇಕ ಸಾಗುವಳಿ ಮಾರ್ಗದರ್ಶಿ ಇನ್ನೂ ಸೇರಿಸಲಾಗಿಲ್ಲ. <a href="/agri-info">ಸಾಮಾನ್ಯ ಕೃಷಿ ಮಾಹಿತಿ ನೋಡಿ</a>.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">ಪ್ರಮುಖ ಎಪಿಎಂಸಿ ದರಗಳು</h3>
+    {% if comparison.markets %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ಎಪಿಎಂಸಿ</th><th>ಜಿಲ್ಲೆ</th><th>ಮೋಡಲ್ ದರ</th><th>ದಿನಾಂಕ</th></tr></thead>
+          <tbody>
+            {% for m in comparison.markets %}
+              <tr>
+                <td>{{ m.apmc_kn }}</td>
+                <td>{{ m.district_kn }}</td>
+                <td><strong>₹{{ "{:,.0f}".format(m.modal_price) }}</strong>/{{ m.unit }}</td>
+                <td>{{ m.price_date }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">ದರ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

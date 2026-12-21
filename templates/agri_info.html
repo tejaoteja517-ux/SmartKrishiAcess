@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ಕೃಷಿ ಮಾಹಿತಿ | Agricultural Information — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1.25rem;">
+  <h1 style="margin:0;color:var(--green-deep);">🌱 ಕೃಷಿ ಮಾಹಿತಿ ಮತ್ತು ಮಾರ್ಗದರ್ಶಿ (Agricultural Knowledge Base)</h1>
+  <p style="margin:0.25rem 0 0;color:var(--text-muted);">ಸಾಗುವಳಿ, ಮಣ್ಣು ಸಿದ್ಧತೆ, ನೀರಾವರಿ, ರಸಗೊಬ್ಬರ, ಕೀಟ ನಿಯಂತ್ರಣ, ಕೊಯ್ಲು ಮತ್ತು ಮಾರುಕಟ್ಟೆ ಪದ್ಧತಿಗಳ ಅಧಿಕೃತ ಡೇಟಾಬೇಸ್ ಮಾಹಿತಿ.</p>
+</div>
+
+<form method="get" action="/agri-info" class="card card-cream" style="display:grid;grid-template-columns:1fr 1fr 1.2fr auto;gap:0.75rem;align-items:end;margin-bottom:1.3rem;">
+  <div>
+    <label class="form-label" for="ai-cat">ವಿಭಾಗ (Category)</label>
+    <select id="ai-cat" name="category">
+      {% for key, label in categories %}
+        <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="ai-crop">ಬೆಳೆ (Crop)</label>
+    <select id="ai-crop" name="crop_id">
+      <option value="">ಎಲ್ಲಾ ಬೆಳೆಗಳು (All Crops)</option>
+      {% for c in crops %}
+        <option value="{{ c.id }}" {% if selected_crop_id == c.id %}selected{% endif %}>{{ c.name_kn }} ({{ c.name_en }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="ai-search">ಹುಡುಕಿ (Search)</label>
+    <input id="ai-search" type="text" name="q" value="{{ search_q }}" placeholder="ಉದಾ: ಟೊಮೇಟೊ, ನೀರಾವರಿ, ರೋಗ..." />
+  </div>
+  <button type="submit" class="btn btn-primary">ಹುಡುಕಿ</button>
+</form>
+
+<!-- Crop Gallery -->
+<h2 style="color:var(--green-deep);margin-bottom:0.7rem;">ಬೆಳೆಗಳ ವಿವರ ಪುಟಗಳು (Crop Profiles)</h2>
+<div style="display:flex;gap:0.75rem;overflow-x:auto;padding-bottom:0.6rem;margin-bottom:1.4rem;">
+  {% for c in crops %}
+    <a href="/crops/{{ c.id }}" class="card card-hover" style="min-width:145px;text-align:center;padding:0.85rem;text-decoration:none;color:inherit;">
+      <img src="{{ c.image_path }}" alt="{{ c.name_en }}" style="width:58px;height:58px;margin:0 auto 0.45rem;display:block;" />
+      <div style="font-weight:800;font-size:0.95rem;color:var(--green-deep);">{{ c.name_kn }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">{{ c.name_en }}</div>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Guides -->
+<h2 style="color:var(--green-deep);margin-bottom:0.7rem;">ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿಗಳು ({{ guides|length }})</h2>
+<div class="grid grid-2" style="margin-bottom:1.6rem;">
+  {% for g in guides %}
+    <article class="card">
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:center;">
+        <span class="pill pill-green">{{ g.category_kn }}</span>
+        {% if g.crop_kn %}<span class="pill pill-brown">{{ g.crop_kn }}</span>{% endif %}
+      </div>
+      <h3 style="margin:0.55rem 0 0.2rem;color:var(--green-deep);">{{ g.title_kn }}</h3>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-top:0;">{{ g.summary_kn }}</p>
+      <div style="white-space:pre-line;font-size:0.93rem;background:#fafcf9;padding:0.8rem;border-radius:10px;border:1px solid var(--border-soft);">{{ g.content_kn }}</div>
+      <div style="margin-top:0.6rem;font-size:0.78rem;color:var(--text-muted);">
+        ಋತು: {{ g.season_kn }} • ಮೂಲ: {{ g.source_name }} • ಪರಿಶೀಲಿಸಿದ ದಿನಾಂಕ: <strong>{{ g.last_verified_date }}</strong>
+      </div>
+    </article>
+  {% else %}
+    <div class="card"><p>ಈ ಹುಡುಕಾಟಕ್ಕೆ ಯಾವುದೇ ಮಾರ್ಗದರ್ಶಿ ಲಭ್ಯವಿಲ್ಲ.</p></div>
+  {% endfor %}
+</div>
+
+<!-- FAQs -->
+<h2 style="color:var(--green-deep);margin-bottom:0.7rem;">ಸಾಮಾನ್ಯ ಕೃಷಿ ಪ್ರಶ್ನೋತ್ತರಗಳು (FAQs)</h2>
+<div class="grid grid-2">
+  {% for f in faqs %}
+    <div class="card card-cream">
+      <div style="font-weight:800;color:var(--green-deep);margin-bottom:0.4rem;">❓ {{ f.question_kn }}</div>
+      <div style="font-size:0.93rem;">{{ f.answer_kn }}</div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.5rem;">ಮೂಲ: {{ f.source_name }} • {{ f.last_verified_date }}</div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

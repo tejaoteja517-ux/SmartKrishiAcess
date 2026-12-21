@@ -1,0 +1,32 @@
+{% extends "admin_base.html" %}
+{% block title %}Price Update History — Smart Krishi Admin{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">Price Update Audit History</h1>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Action</th><th>Crop</th><th>APMC (District)</th><th>Date</th><th>Old Modal</th><th>New Modal</th><th>Admin</th><th>Note</th></tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+          <tr>
+            <td>{{ h.changed_at }}</td>
+            <td><span class="pill {% if h.action_type=='CREATE' %}pill-green{% elif h.action_type=='DELETE' %}pill-red{% else %}pill-gold{% endif %}">{{ h.action_type }}</span></td>
+            <td>{{ h.crop_en }} ({{ h.crop_kn }})</td>
+            <td>{{ h.apmc_en }} ({{ h.district_en }})</td>
+            <td>{{ h.price_date }}</td>
+            <td>{% if h.old_modal_price is not none %}₹{{ "{:,.0f}".format(h.old_modal_price) }}{% else %}-{% endif %}</td>
+            <td>{% if h.new_modal_price is not none %}₹{{ "{:,.0f}".format(h.new_modal_price) }}{% else %}-{% endif %}</td>
+            <td>{{ h.admin_username or '-' }}</td>
+            <td>{{ h.note }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="9">No admin price changes recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

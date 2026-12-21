@@ -1,0 +1,113 @@
+{% extends "admin_base.html" %}
+{% block title %}Knowledge Base &amp; Schemes — Smart Krishi Admin{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">Manage Agricultural Info, FAQs &amp; Government Schemes</h1>
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+
+<div class="grid grid-2" style="margin-bottom:1.3rem;">
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add Agricultural Guide</h3>
+    <form method="post" action="/admin/agri-info">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Crop (Optional)</label>
+          <select name="crop_id"><option value="">General</option>{% for c in crops %}<option value="{{ c.id }}">{{ c.name_en }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select name="category">
+            <option value="cultivation">cultivation</option><option value="soil">soil</option>
+            <option value="irrigation">irrigation</option><option value="fertilizer">fertilizer</option>
+            <option value="pest">pest</option><option value="disease">disease</option>
+            <option value="harvest">harvest</option><option value="storage">storage</option>
+            <option value="market_practices">market_practices</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Category KN *</label><input name="category_kn" value="ಬೆಳೆ ಸಾಗುವಳಿ" required /></div>
+        <div class="form-group"><label class="form-label">Verified Date *</label><input type="date" name="last_verified_date" value="{{ today_iso }}" required /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Title KN *</label><input name="title_kn" required /></div>
+      <div class="form-group"><label class="form-label">Title EN *</label><input name="title_en" required /></div>
+      <div class="form-group"><label class="form-label">Summary KN *</label><input name="summary_kn" required /></div>
+      <div class="form-group"><label class="form-label">Content KN *</label><textarea name="content_kn" rows="3" required></textarea></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Keywords</label><input name="keywords" /></div>
+        <div class="form-group"><label class="form-label">Source</label><input name="source_name" value="Admin Verified Guide" /></div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Guide</button>
+    </form>
+  </div>
+
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add Agricultural FAQ</h3>
+    <form method="post" action="/admin/faqs">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Crop (Optional)</label>
+          <select name="crop_id"><option value="">General</option>{% for c in crops %}<option value="{{ c.id }}">{{ c.name_en }}</option>{% endfor %}</select>
+        </div>
+        <div class="form-group"><label class="form-label">Category *</label><input name="category" value="market" required /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Question KN *</label><input name="question_kn" required /></div>
+      <div class="form-group"><label class="form-label">Question EN</label><input name="question_en" /></div>
+      <div class="form-group"><label class="form-label">Answer KN *</label><textarea name="answer_kn" rows="3" required></textarea></div>
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label">Keywords</label><input name="keywords" /></div>
+        <div class="form-group"><label class="form-label">Source</label><input name="source_name" value="Admin Verified FAQ" /></div>
+        <div class="form-group"><label class="form-label">Verified Date</label><input type="date" name="last_verified_date" value="{{ today_iso }}" required /></div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add FAQ</button>
+    </form>
+  </div>
+</div>
+
+<div class="card card-cream" style="margin-bottom:1.3rem;">
+  <h3 style="margin-top:0;color:var(--green-deep);">Add Government Scheme</h3>
+  <form method="post" action="/admin/schemes">
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Scheme Name KN *</label><input name="name_kn" required /></div>
+      <div class="form-group"><label class="form-label">Scheme Name EN *</label><input name="name_en" required /></div>
+      <div class="form-group"><label class="form-label">Category *</label><input name="category" value="subsidy" required /></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Description KN *</label><textarea name="description_kn" rows="2" required></textarea></div>
+      <div class="form-group"><label class="form-label">Benefits KN *</label><textarea name="benefits_kn" rows="2" required></textarea></div>
+    </div>
+    <div class="grid grid-3">
+      <div class="form-group"><label class="form-label">Eligibility KN *</label><input name="eligibility_kn" required /></div>
+      <div class="form-group"><label class="form-label">Documents KN *</label><input name="required_documents_kn" required /></div>
+      <div class="form-group"><label class="form-label">Procedure KN *</label><input name="application_procedure_kn" required /></div>
+    </div>
+    <div class="grid grid-2">
+      <div class="form-group"><label class="form-label">Official URL *</label><input name="official_source_url" required placeholder="https://..." /></div>
+      <div class="form-group"><label class="form-label">Verified Date *</label><input type="date" name="last_verified_date" value="{{ today_iso }}" required /></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Add Government Scheme</button>
+  </form>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <h3 style="margin-top:0;">FAQs ({{ faqs|length }})</h3>
+    {% for f in faqs %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border-soft);">
+        <span>{{ f.question_kn }}</span>
+        <form method="post" action="/admin/faqs/{{ f.id }}/delete" style="margin:0;"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Schemes ({{ schemes|length }})</h3>
+    {% for s in schemes %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0;border-bottom:1px solid var(--border-soft);">
+        <span>{{ s.name_kn }}</span>
+        <form method="post" action="/admin/schemes/{{ s.id }}/delete" style="margin:0;"><button class="btn btn-sm btn-danger" type="submit">Delete</button></form>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

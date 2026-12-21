@@ -1,0 +1,98 @@
+{% extends "admin_base.html" %}
+{% block title %}Crops, Aliases, Districts &amp; APMCs — Smart Krishi Admin{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">Manage Crops, Kannada Synonyms, Districts &amp; APMCs</h1>
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+
+<div class="grid grid-2" style="margin-bottom:1.3rem;">
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add New Crop</h3>
+    <form method="post" action="/admin/crops">
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">English Name *</label><input name="name_en" required /></div>
+        <div class="form-group"><label class="form-label">Kannada Name *</label><input name="name_kn" required /></div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group"><label class="form-label">Category EN</label><input name="category_en" value="Vegetables" /></div>
+        <div class="form-group"><label class="form-label">Category KN</label><input name="category_kn" value="ತರಕಾರಿಗಳು" /></div>
+        <div class="form-group"><label class="form-label">Default Unit</label><input name="default_unit" value="Quintal" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Kannada Description</label><textarea name="description_kn" rows="2"></textarea></div>
+      <div class="form-group"><label><input type="checkbox" name="is_popular" value="1" style="width:auto;" /> Mark as Popular Crop</label></div>
+      <button type="submit" class="btn btn-primary">Add Crop</button>
+    </form>
+  </div>
+
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add Crop Alias / Kannada Synonym</h3>
+    <p style="font-size:0.84rem;color:var(--text-muted);">Aliases added here immediately train the rule-based assistant's entity extractor.</p>
+    <form method="post" action="/admin/aliases">
+      <div class="form-group">
+        <label class="form-label">Crop *</label>
+        <select name="crop_id" required>
+          {% for c in crops %}<option value="{{ c.id }}">{{ c.name_en }} ({{ c.name_kn }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Alias / Synonym *</label><input name="alias" required placeholder="ಉದಾ: ಟೊಮ್ಯಾಟೋ / tamatar" /></div>
+        <div class="form-group">
+          <label class="form-label">Language</label>
+          <select name="language"><option value="kn">Kannada (kn)</option><option value="en">English/Kanglish (en)</option></select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">Add Alias</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:1.3rem;">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add District</h3>
+    <form method="post" action="/admin/districts">
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Name EN *</label><input name="name_en" required /></div>
+        <div class="form-group"><label class="form-label">Name KN *</label><input name="name_kn" required /></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Code *</label><input name="code" required placeholder="BLR" /></div>
+        <div class="form-group"><label class="form-label">Region</label><input name="region" value="Karnataka" /></div>
+      </div>
+      <button type="submit" class="btn btn-outline">Add District</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">Add APMC Market</h3>
+    <form method="post" action="/admin/apmcs">
+      <div class="form-group">
+        <label class="form-label">District *</label>
+        <select name="district_id" required>{% for d in districts %}<option value="{{ d.id }}">{{ d.name_en }} ({{ d.name_kn }})</option>{% endfor %}</select>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">APMC Name EN *</label><input name="name_en" required /></div>
+        <div class="form-group"><label class="form-label">APMC Name KN *</label><input name="name_kn" required /></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label class="form-label">Code *</label><input name="code" required placeholder="APMC-MYS-03" /></div>
+        <div class="form-group"><label class="form-label">Phone</label><input name="contact_phone" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Address (KN)</label><input name="address_kn" /></div>
+      <button type="submit" class="btn btn-outline">Add APMC</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0;color:var(--green-deep);">Existing Crop Aliases ({{ aliases|length }})</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+    {% for a in aliases %}
+      <form method="post" action="/admin/aliases/{{ a.id }}/delete" style="display:inline-flex;align-items:center;gap:4px;background:var(--green-soft);padding:4px 8px;border-radius:999px;font-size:0.82rem;">
+        <span><strong>{{ a.crop_en }}</strong>: {{ a.alias }}</span>
+        <button type="submit" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:800;" title="Remove">×</button>
+      </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

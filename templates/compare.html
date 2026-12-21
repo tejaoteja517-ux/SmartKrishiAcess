@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}ಎಪಿಎಂಸಿ ಬೆಲೆ ಹೋಲಿಕೆ | APMC Comparison — Smart Krishi Access{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+  <div>
+    <h1 style="margin:0;color:var(--green-deep);">📊 ಸ್ಮಾರ್ಟ್ ಎಪಿಎಂಸಿ ಬೆಲೆ ಹೋಲಿಕೆ (APMC Comparison)</h1>
+    <p style="margin:0.25rem 0 0;color:var(--text-muted);">ಒಂದೇ ಬೆಳೆಯ ದರವನ್ನು ಕರ್ನಾಟಕದ ವಿವಿಧ ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಗಳಲ್ಲಿ ಹೋಲಿಸಿ.</p>
+  </div>
+
+  <form method="get" action="/compare" style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:flex-end;">
+    <div>
+      <label class="form-label" for="cmp-crop" style="margin-bottom:0.2rem;">ಬೆಳೆ (Crop)</label>
+      <select id="cmp-crop" name="crop_id" style="min-width:190px;">
+        {% for c in crops %}
+          <option value="{{ c.id }}" {% if c.id == selected_crop_id %}selected{% endif %}>{{ c.name_kn }} ({{ c.name_en }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="form-label" for="cmp-date" style="margin-bottom:0.2rem;">ದಿನಾಂಕ (Optional Date)</label>
+      <input id="cmp-date" type="date" name="target_date" value="{{ target_date }}" />
+    </div>
+    <button type="submit" class="btn btn-primary">ಹೋಲಿಸಿ (Compare)</button>
+  </form>
+</div>
+
+{% if comparison.summary %}
+  {% set s = comparison.summary %}
+  {% if s.has_mixed_dates or s.has_mixed_units %}
+    <div class="alert alert-warning">
+      ⚠️ ಗಮನಿಸಿ: ಪ್ರದರ್ಶಿಸಲಾದ ಮಾರುಕಟ್ಟೆಗಳಲ್ಲಿ {% if s.has_mixed_dates %}ಬೇರೆ ಬೇರೆ ದಿನಾಂಕಗಳ ({{ s.dates_present|join(', ') }}){% endif %} {% if s.has_mixed_units %}ಮತ್ತು ಬೇರೆ ಘಟಕಗಳ ({{ s.units_present|join(', ') }}){% endif %} ದಾಖಲೆಗಳಿವೆ. ಪ್ರತಿಯೊಂದು ಸಾಲಿನ ದಿನಾಂಕ ಮತ್ತು ಘಟಕವನ್ನು ಪರಿಶೀಲಿಸಿ.
+    </div>
+  {% endif %}
+
+  <div class="grid grid-3" style="margin-bottom:1.25rem;">
+    <div class="card card-cream" style="border-left:5px solid var(--green-primary);">
+      <span class="pill pill-green">🏆 ಅತಿ ಹೆಚ್ಚಿನ ಮೋಡಲ್ ಬೆಲೆ</span>
+      <h2 style="margin:0.45rem 0 0.15rem;color:var(--green-deep);">₹{{ "{:,.0f}".format(s.highest.modal_price) }} / {{ s.highest.unit }}</h2>
+      <div style="font-weight:700;">{{ s.highest.apmc_kn }} ({{ s.highest.district_kn }})</div>
+      <div style="font-size:0.83rem;color:var(--text-muted);">ದಿನಾಂಕ: {{ s.highest.price_date }}</div>
+    </div>
+
+    <div class="card card-cream" style="border-left:5px solid var(--brown-earth);">
+      <span class="pill pill-brown">📉 ಅತಿ ಕಡಿಮೆ ಮೋಡಲ್ ಬೆಲೆ</span>
+      <h2 style="margin:0.45rem 0 0.15rem;color:var(--brown-earth);">₹{{ "{:,.0f}".format(s.lowest.modal_price) }} / {{ s.lowest.unit }}</h2>
+      <div style="font-weight:700;">{{ s.lowest.apmc_kn }} ({{ s.lowest.district_kn }})</div>
+      <div style="font-size:0.83rem;color:var(--text-muted);">ದಿನಾಂಕ: {{ s.lowest.price_date }}</div>
+    </div>
+
+    <div class="card card-cream" style="border-left:5px solid var(--gold-harvest);">
+      <span class="pill pill-gold">⚖️ ಮಾರುಕಟ್ಟೆ ದರ ವ್ಯತ್ಯಾಸ (Spread)</span>
+      <h2 style="margin:0.45rem 0 0.15rem;color:#92400e;">₹{{ "{:,.0f}".format(s.modal_spread) }} / {{ s.primary_unit }}</h2>
+      <div style="font-weight:700;">{{ s.market_count }} ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಗಳು</div>
+      <div style="font-size:0.83rem;color:var(--text-muted);">ಗರಿಷ್ಠ ಮತ್ತು ಕನಿಷ್ಠ ಮೋಡಲ್ ದರದ ಅಂತರ</div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>🚚 ಸಾಗಾಣಿಕೆ ಮತ್ತು ಮಾರಾಟ ವೆಚ್ಚದ ಸೂಚನೆ:</strong> {{ comparison.disclaimer_kn }}<br/>
+    <small>{{ comparison.disclaimer_en }}</small>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:1.3rem;">
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--green-deep);">ಎಪಿಎಂಸಿ ದರ ಹೋಲಿಕೆ ಗ್ರಾಫ್ (Min / Modal / Max)</h3>
+      <canvas id="apmcBarChart" height="230"></canvas>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--green-deep);">ಹಿಂದಿನ ದರಗಳ ಪ್ರವೃತ್ತಿ (Historical Price Record)</h3>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-top:-0.4rem;">ಹಿಂದಿನ ದಾಖಲಿತ ಮೋಡಲ್ ಬೆಲೆಗಳು (Observed history only, not a prediction)</p>
+      <canvas id="historyLineChart" height="215"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">ಮಾರುಕಟ್ಟೆವಾರು ವಿವರವಾದ ಪಟ್ಟಿ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆ</th>
+            <th>ಜಿಲ್ಲೆ</th>
+            <th>ಕನಿಷ್ಠ (Min)</th>
+            <th>ಮೋಡಲ್ (Modal)</th>
+            <th>ಗರಿಷ್ಠ (Max)</th>
+            <th>ಘಟಕ</th>
+            <th>ದಿನಾಂಕ &amp; ಮೂಲ</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in comparison.markets %}
+            <tr class="{% if m.is_highest %}highlight-high{% elif m.is_lowest %}highlight-low{% endif %}">
+              <td>
+                {{ m.apmc_kn }}
+                {% if m.is_highest %}<span class="pill pill-green" style="font-size:0.72rem;">Highest</span>{% endif %}
+                {% if m.is_lowest %}<span class="pill pill-brown" style="font-size:0.72rem;">Lowest</span>{% endif %}
+                <br/><small style="color:var(--text-muted);">{{ m.apmc_en }}</small>
+              </td>
+              <td>{{ m.district_kn }} ({{ m.district_en }})</td>
+              <td>₹{{ "{:,.0f}".format(m.min_price) }}</td>
+              <td><strong>₹{{ "{:,.0f}".format(m.modal_price) }}</strong></td>
+              <td>₹{{ "{:,.0f}".format(m.max_price) }}</td>
+              <td>{{ m.unit }}</td>
+              <td>{{ m.price_date }}<br/><small style="color:var(--text-muted);">{{ m.display_source }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <p>ಆಯ್ಕೆ ಮಾಡಿದ ಬೆಳೆ ಮತ್ತು ದಿನಾಂಕಕ್ಕೆ ಎಪಿಎಂಸಿ ಹೋಲಿಕೆ ದಾಖಲೆಗಳು ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ದಿನಾಂಕವನ್ನು ಖಾಲಿ ಬಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</p>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const markets = {{ comparison.markets | tojson }};
+  const histRecords = {{ history.records | tojson }};
+
+  function drawFallbackBar(canvas, labels, values) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width = canvas.parentElement.clientWidth - 20;
+    const h = canvas.height = 220;
+    ctx.clearRect(0, 0, w, h);
+    if (!values.length) return;
+    const maxV = Math.max(...values) * 1.15;
+    const bw = Math.max(24, (w - 60) / values.length - 14);
+    values.forEach((v, i) => {
+      const x = 40 + i * (bw + 14);
+      const bh = ((v / maxV) * (h - 55));
+      ctx.fillStyle = "#2d6a4f";
+      ctx.fillRect(x, h - 30 - bh, bw, bh);
+      ctx.fillStyle = "#16241c";
+      ctx.font = "11px sans-serif";
+      ctx.fillText("₹" + Math.round(v), x, h - 35 - bh);
+      ctx.fillText(labels[i].slice(0, 8), x, h - 12);
+    });
+  }
+
+  const barCanvas = document.getElementById("apmcBarChart");
+  if (barCanvas && markets.length) {
+    const labels = markets.map(m => m.apmc_en.replace(" APMC", ""));
+    const modalVals = markets.map(m => m.modal_price);
+    if (typeof Chart !== "undefined") {
+      new Chart(barCanvas, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            { label: "Min (₹)", data: markets.map(m => m.min_price), backgroundColor: "#95d5b2" },
+            { label: "Modal (₹)", data: modalVals, backgroundColor: "#2d6a4f" },
+            { label: "Max (₹)", data: markets.map(m => m.max_price), backgroundColor: "#d99b26" }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    } else {
+      drawFallbackBar(barCanvas, labels, modalVals);
+    }
+  }
+
+  const lineCanvas = document.getElementById("historyLineChart");
+  if (lineCanvas && histRecords.length) {
+    const labels = histRecords.map(r => `${r.price_date} (${r.apmc_en.slice(0, 8)})`);
+    const vals = histRecords.map(r => r.modal_price);
+    if (typeof Chart !== "undefined") {
+      new Chart(lineCanvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Historical Modal Price (₹)",
+            data: vals,
+            borderColor: "#7f4f24",
+            backgroundColor: "rgba(127, 79, 36, 0.14)",
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    } else {
+      drawFallbackBar(lineCanvas, labels, vals);
+    }
+  }
+})();
+</script>
+{% endblock %}

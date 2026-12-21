@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}ಬೆಲೆ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಒಳನೋಟ | Alerts — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<h1 style="margin-top:0;color:var(--green-deep);">🔔 ಬೆಲೆ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ರೈತ ಒಳನೋಟಗಳು (Price Alerts &amp; Insights)</h1>
+
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if err %}<div class="alert alert-error">{{ err }}</div>{% endif %}
+
+<div class="grid grid-2" style="margin-bottom:1.4rem;">
+  <div class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">➕ ಹೊಸ ಬೆಲೆ ಎಚ್ಚರಿಕೆ ಸೇರಿಸಿ (In-App Alert)</h3>
+    <p style="font-size:0.86rem;color:var(--text-muted);">ನಿರ್ವಾಹಕರು ಹೊಸ ದರವನ್ನು ಸೇರಿಸಿದಾಗ ನಿಮ್ಮ ಗುರಿ ಬೆಲೆ ತಲುಪಿದರೆ ತಕ್ಷಣ ಈ ಆ್ಯಪ್‌ನಲ್ಲಿ ಸೂಚನೆ ತೋರಿಸಲಾಗುತ್ತದೆ.</p>
+    <form method="post" action="/alerts">
+      <div class="form-group">
+        <label class="form-label" for="al-crop">ಬೆಳೆ (Crop) *</label>
+        <select id="al-crop" name="crop_id" required>
+          {% for c in crops %}<option value="{{ c.id }}">{{ c.name_kn }} ({{ c.name_en }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="al-dist">ಜಿಲ್ಲೆ (Optional District)</label>
+        <select id="al-dist" name="district_id">
+          <option value="">ಯಾವುದೇ ಜಿಲ್ಲೆ (Any District)</option>
+          {% for d in districts %}<option value="{{ d.id }}" {% if d.id == farmer.district_id %}selected{% endif %}>{{ d.name_kn }} ({{ d.name_en }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="al-apmc">ಎಪಿಎಂಸಿ (Optional APMC)</label>
+        <select id="al-apmc" name="apmc_id">
+          <option value="">ಯಾವುದೇ ಎಪಿಎಂಸಿ (Any APMC)</option>
+          {% for a in apmcs %}<option value="{{ a.id }}">{{ a.name_kn }} ({{ a.district_kn }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="al-price">ಗುರಿ ಮೋಡಲ್ ಬೆಲೆ ₹ / Quintal *</label>
+        <input id="al-price" type="number" step="10" min="100" name="target_modal_price" required placeholder="ಉದಾ: 2500" />
+      </div>
+      <button type="submit" class="btn btn-primary">🔔 ಎಚ್ಚರಿಕೆ ಉಳಿಸಿ</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin-top:0;color:var(--green-deep);">📬 ಅಧಿಸೂಚನೆಗಳು (In-App Notifications)</h3>
+      <form method="post" action="/alerts/mark-read" style="margin:0;">
+        <button type="submit" class="btn btn-sm btn-outline">ಎಲ್ಲವನ್ನೂ ಓದಿದ್ದೇನೆ</button>
+      </form>
+    </div>
+    {% if notifications %}
+      <div style="display:flex;flex-direction:column;gap:0.6rem;">
+        {% for n in notifications %}
+          <div class="alert {% if n.is_read == 0 %}alert-warning{% else %}alert-info{% endif %}" style="margin:0;">
+            <div>{{ n.message_kn }}</div>
+            <small>{{ n.created_at }}</small>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted);">ಇನ್ನೂ ಯಾವುದೇ ಬೆಲೆ ಎಚ್ಚರಿಕೆಗಳು ಟ್ರಿಗರ್ ಆಗಿಲ್ಲ.</p>
+    {% endif %}
+
+    <h4 style="margin-top:1.2rem;color:var(--green-deep);">ನಿಮ್ಮ ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆಗಳು ({{ alerts|length }})</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ಬೆಳೆ</th><th>ಗುರಿ ದರ</th><th>ಸ್ಥಿತಿ</th><th></th></tr></thead>
+        <tbody>
+          {% for a in alerts %}
+            <tr>
+              <td>{{ a.crop_kn }}<br/><small>{{ a.apmc_kn or a.district_kn or 'All Markets' }}</small></td>
+              <td>₹{{ "{:,.0f}".format(a.target_modal_price) }}</td>
+              <td>{% if a.triggered_count > 0 %}<span class="pill pill-green">Triggered ({{ a.triggered_count }})</span>{% else %}<span class="pill pill-brown">Watching</span>{% endif %}</td>
+              <td>
+                <form method="post" action="/alerts/{{ a.id }}/delete" style="margin:0;">
+                  <button type="submit" class="btn btn-sm btn-danger">ಅಳಿಸಿ</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4">ಯಾವುದೇ ಎಚ್ಚರಿಕೆ ಹೊಂದಿಸಲಾಗಿಲ್ಲ.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Farmer Insights (Privacy-preserving aggregates) -->
+<div class="grid grid-3">
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">🔍 ಹೆಚ್ಚು ಹುಡುಕಿದ ವಿಷಯಗಳು</h3>
+    {% for fi in insights.frequent_intents %}
+      <div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border-soft);">
+        <span>{{ fi.detected_intent }}</span><strong>{{ fi.cnt }}</strong>
+      </div>
+    {% else %}<p style="color:var(--text-muted);">ಡೇಟಾ ಇನ್ನೂ ಇಲ್ಲ.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">📊 ಹೆಚ್ಚು ಹೋಲಿಸಲಾದ ಬೆಳೆಗಳು</h3>
+    {% for mc in insights.most_compared_crops %}
+      <div style="display:flex;justify-content:space-between;padding:0.35rem 0;border-bottom:1px solid var(--border-soft);">
+        <a href="/compare?crop_id={{ mc.id }}">{{ mc.name_kn }}</a><strong>{{ mc.views }} views</strong>
+      </div>
+    {% else %}<p style="color:var(--text-muted);">ಡೇಟಾ ಇನ್ನೂ ಇಲ್ಲ.</p>{% endfor %}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;color:var(--green-deep);">🌱 ಇತ್ತೀಚೆಗೆ ನೋಡಿದ ಬೆಳೆಗಳು</h3>
+    {% for rc in insights.recently_viewed_crops %}
+      <div style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0;border-bottom:1px solid var(--border-soft);">
+        <img src="{{ rc.image_path }}" alt="{{ rc.name_en }}" style="width:28px;height:28px;border-radius:6px;" />
+        <a href="/crops/{{ rc.id }}">{{ rc.name_kn }} ({{ rc.name_en }})</a>
+      </div>
+    {% else %}<p style="color:var(--text-muted);">ಇನ್ನೂ ಯಾವುದೇ ಬೆಳೆ ಪುಟ ನೋಡಿಲ್ಲ.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

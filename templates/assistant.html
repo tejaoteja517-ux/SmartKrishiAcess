@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ | Kannada Assistant — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+  <div>
+    <h1 style="margin:0;color:{% if accessibility_mode %}#ffd166{% else %}var(--green-deep){% endif %};">
+      🎙️ ಕನ್ನಡ ಕೃಷಿ ಸಹಾಯಕ {% if accessibility_mode %}(ಸುಲಭ ಧ್ವನಿ ಮೋಡ್){% endif %}
+    </h1>
+    <div style="font-size:0.9rem;opacity:0.86;">
+      ನಿಮ್ಮ ಜಿಲ್ಲೆ: <strong>{{ farmer.district_name_kn }} ({{ farmer.district_name_en }})</strong> • ನಿಯಮಾಧಾರಿತ ಡೇಟಾಬೇಸ್ ಸಹಾಯಕ
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+    {% if accessibility_mode %}
+      <button type="button" class="btn btn-gold" onclick="window.speakGuide('ನಮಸ್ಕಾರ ರೈತರೇ. ಮೈಕ್ರೋಫೋನ್ ಬಟನ್ ಒತ್ತಿ ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ, ನಂತರ ಕಳುಹಿಸಿ ಬಟನ್ ಒತ್ತಿ.')">
+        🔊 ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ ಕೇಳಿ
+      </button>
+      <form method="post" action="/farmer/accessibility" style="margin:0;">
+        <input type="hidden" name="enabled" value="0" />
+        <input type="hidden" name="next_url" value="/assistant?mode=normal" />
+        <button type="submit" class="btn btn-outline">ಸಾಮಾನ್ಯ ಮೋಡ್</button>
+      </form>
+    {% else %}
+      <form method="post" action="/farmer/accessibility" style="margin:0;">
+        <input type="hidden" name="enabled" value="1" />
+        <input type="hidden" name="next_url" value="/assistant?mode=accessibility" />
+        <button type="submit" class="btn btn-gold btn-sm">♿ ಸುಲಭ ಧ್ವನಿ ಮೋಡ್ (Accessibility Mode)</button>
+      </form>
+    {% endif %}
+    <button type="button" id="clear-btn" class="btn btn-outline btn-sm">🗑️ ಸಂಭಾಷಣೆ ತೆರವುಗೊಳಿಸಿ</button>
+  </div>
+</div>
+
+<div class="{% if not accessibility_mode %}assistant-shell{% endif %}">
+  <div class="card">
+    <div id="chat-log" class="chat-log" aria-live="polite">
+      <div class="msg msg-bot">
+        ನಮಸ್ಕಾರ {{ farmer.name }}! 🌾 ನಾನು {{ farmer.district_name_kn }} ಜಿಲ್ಲೆಯ ನಿಮ್ಮ ಕೃಷಿ ಸಹಾಯಕ.
+        ಬೆಳೆ ಬೆಲೆ, ಎಪಿಎಂಸಿ ಹೋಲಿಕೆ, ಕೃಷಿ ಮಾಹಿತಿ ಅಥವಾ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಕನ್ನಡದಲ್ಲಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಕೇಳಿ.
+      </div>
+      {% for h in history %}
+        <div class="msg msg-user">{{ h.user_query_raw }}</div>
+        <div class="msg msg-bot">{{ h.response_text_kn }}<div class="msg-meta">Intent: {{ h.detected_intent }} | {{ h.latency_ms }} ms</div></div>
+      {% endfor %}
+    </div>
+
+    <!-- Transcript Preview & STT Dictionary Correction -->
+    <div id="transcript-preview-box" class="alert alert-info" style="display:none;margin-top:0.85rem;">
+      <div style="font-size:0.85rem;"><strong>ಗುರುತಿಸಿದ ಮೂಲ ಧ್ವನಿ ಪಠ್ಯ (Raw STT):</strong> <span id="raw-transcript-text"></span></div>
+      <div id="correction-badges" style="margin-top:0.35rem;"></div>
+      <div style="margin-top:0.45rem;font-size:0.82rem;">ಕೆಳಗಿನ ಪೆಟ್ಟಿಗೆಯಲ್ಲಿ ಪಠ್ಯವನ್ನು ತಿದ್ದಿ ಕಳುಹಿಸಬಹುದು (Edit if needed before sending):</div>
+    </div>
+
+    <!-- Voice & Text Input Controls -->
+    <div style="display:flex;align-items:center;gap:0.85rem;margin-top:0.95rem;flex-wrap:wrap;">
+      <button type="button" id="mic-btn" class="mic-btn" title="ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಲು ಒತ್ತಿ (Start Voice Recording)" aria-label="Start recording">
+        🎙️
+      </button>
+      <div style="flex:1;min-width:220px;">
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
+          <div id="waveform" class="waveform"><span></span><span></span><span></span><span></span><span></span></div>
+          <span id="voice-status" style="font-weight:700;font-size:0.9rem;">ಸಿದ್ಧವಾಗಿದೆ — ಮೈಕ್ ಒತ್ತಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ (Ready)</span>
+          <button type="button" id="stop-mic-btn" class="btn btn-danger btn-sm" style="display:none;">⏹️ ನಿಲ್ಲಿಸಿ</button>
+        </div>
+        <div style="display:flex;gap:0.5rem;">
+          <textarea id="query-input" rows="2" placeholder="ಉದಾ: ಇವತ್ತು ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟು? ಅಥವಾ ಶಿವಮೊಗ್ಗದಲ್ಲಿ ಎಷ್ಟು?"></textarea>
+          <button type="button" id="send-btn" class="btn btn-primary">ಕಳುಹಿಸಿ<br/>Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TTS Controls -->
+    <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.95rem;padding-top:0.8rem;border-top:1px solid var(--border-soft);">
+      <button type="button" id="tts-play-btn" class="btn btn-primary {% if not accessibility_mode %}btn-sm{% endif %}">🔊 ಉತ್ತರ ಕೇಳಿ (Play)</button>
+      <button type="button" id="tts-pause-btn" class="btn btn-outline {% if not accessibility_mode %}btn-sm{% endif %}">⏸️ ವಿರಾಮ (Pause)</button>
+      <button type="button" id="tts-replay-btn" class="btn btn-outline {% if not accessibility_mode %}btn-sm{% endif %}">🔁 ಮತ್ತೆ ಕೇಳಿ (Replay)</button>
+      <button type="button" id="tts-stop-btn" class="btn btn-danger {% if not accessibility_mode %}btn-sm{% endif %}">⏹️ ನಿಲ್ಲಿಸಿ (Stop)</button>
+      <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.88rem;font-weight:700;margin-left:0.4rem;">
+        <input type="checkbox" id="auto-speak-toggle" style="width:auto;" /> ಸ್ವಯಂಚಾಲಿತ ಧ್ವನಿ (Auto-speak)
+      </label>
+      <span id="tts-status" style="font-size:0.84rem;opacity:0.85;margin-left:auto;"></span>
+    </div>
+  </div>
+
+  <!-- Suggested Questions & Voice Capability Info -->
+  {% if not accessibility_mode %}
+  <aside class="card card-cream">
+    <h3 style="margin-top:0;color:var(--green-deep);">💡 ಮಾದರಿ ಪ್ರಶ್ನೆಗಳು (Suggested)</h3>
+    <div style="display:flex;flex-direction:column;gap:0.5rem;">
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಇವತ್ತಿನ ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟು?">ಇವತ್ತಿನ ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟು?</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ನನ್ನ ಜಿಲ್ಲೆಯ ಈರುಳ್ಳಿ ಬೆಲೆ ತಿಳಿಸಿ.">ನನ್ನ ಜಿಲ್ಲೆಯ ಈರುಳ್ಳಿ ಬೆಲೆ ತಿಳಿಸಿ.</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಶಿವಮೊಗ್ಗದಲ್ಲಿ ಎಷ್ಟು?">ಶಿವಮೊಗ್ಗದಲ್ಲಿ ಎಷ್ಟು? (Follow-up)</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಯಾವ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಹೆಚ್ಚಿನ ಬೆಲೆ ಇದೆ?">ಯಾವ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಹೆಚ್ಚಿನ ಬೆಲೆ ಇದೆ?</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಟೊಮೇಟೊ ಬೆಲೆ ಹೋಲಿಸಿ">ಟೊಮೇಟೊ ಬೆಲೆ ಹೋಲಿಸಿ</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಕೃಷಿಗೆ ಸಂಬಂಧಿಸಿದ ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಯಾವುವು?">ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಯಾವುವು?</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ಟೊಮೇಟೊ ಕೀಟ ನಿಯಂತ್ರಣ ಮಾಹಿತಿ">ಟೊಮೇಟೊ ಕೀಟ ನಿಯಂತ್ರಣ ಮಾಹಿತಿ</button>
+      <button type="button" class="btn btn-outline btn-sm suggested-q-btn" data-question="ನಿನ್ನೆ ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟಿತ್ತು?">ನಿನ್ನೆ ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟಿತ್ತು?</button>
+    </div>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/voice.js"></script>
+{% endblock %}

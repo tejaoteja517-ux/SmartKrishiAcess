@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ನೀತಿಗಳು | Schemes — Smart Krishi Access{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem;">
+  <div>
+    <h1 style="margin:0;color:var(--green-deep);">🏛️ ಸರ್ಕಾರಿ ಕೃಷಿ ಯೋಜನೆಗಳು ಮತ್ತು ನೀತಿಗಳು</h1>
+    <p style="margin:0.25rem 0 0;color:var(--text-muted);">ಸ್ಥಳೀಯ ಡೇಟಾಬೇಸ್‌ನಲ್ಲಿ ಸಂಗ್ರಹಿಸಲಾದ ಪರಿಶೀಲಿತ ಯೋಜನೆ ವಿವರಗಳು, ಅರ್ಹತೆ, ದಾಖಲೆಗಳು ಮತ್ತು ಅಧಿಕೃತ ಲಿಂಕ್‌ಗಳು.</p>
+  </div>
+  <form method="get" action="/schemes" style="display:flex;gap:0.5rem;">
+    <select name="category" style="width:auto;">
+      <option value="all" {% if selected_category=='all' %}selected{% endif %}>ಎಲ್ಲಾ ಯೋಜನೆಗಳು</option>
+      <option value="income_support" {% if selected_category=='income_support' %}selected{% endif %}>ಆರ್ಥಿಕ ನೆರವು</option>
+      <option value="insurance" {% if selected_category=='insurance' %}selected{% endif %}>ಬೆಳೆ ವಿಮೆ</option>
+      <option value="subsidy" {% if selected_category=='subsidy' %}selected{% endif %}>ಸಹಾಯಧನ</option>
+      <option value="irrigation" {% if selected_category=='irrigation' %}selected{% endif %}>ನೀರಾವರಿ</option>
+      <option value="credit" {% if selected_category=='credit' %}selected{% endif %}>ಕೃಷಿ ಸಾಲ</option>
+      <option value="soil_health" {% if selected_category=='soil_health' %}selected{% endif %}>ಮಣ್ಣಿನ ಆರೋಗ್ಯ</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">ಫಿಲ್ಟರ್</button>
+  </form>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:1.6rem;">
+  {% for s in schemes %}
+    <article class="card card-cream">
+      <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:center;">
+        <span class="pill pill-green">{{ s.category }}</span>
+        <span style="font-size:0.78rem;color:var(--text-muted);">ಪರಿಶೀಲಿಸಿದ ದಿನಾಂಕ: <strong>{{ s.last_verified_date }}</strong></span>
+      </div>
+      <h2 style="font-size:1.2rem;margin:0.55rem 0 0.25rem;color:var(--green-deep);">{{ s.name_kn }}</h2>
+      <p style="font-size:0.92rem;">{{ s.description_kn }}</p>
+      <div style="font-size:0.9rem;display:flex;flex-direction:column;gap:0.4rem;">
+        <div><strong>✅ ಪ್ರಯೋಜನಗಳು:</strong> {{ s.benefits_kn }}</div>
+        <div><strong>👤 ಅರ್ಹತೆ:</strong> {{ s.eligibility_kn }}</div>
+        <div><strong>📄 ಬೇಕಾದ ದಾಖಲೆಗಳು:</strong> {{ s.required_documents_kn }}</div>
+        <div><strong>📝 ಅರ್ಜಿ ವಿಧಾನ:</strong> {{ s.application_procedure_kn }}</div>
+      </div>
+      <div style="margin-top:0.75rem;">
+        <a href="{{ s.official_source_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">🔗 ಅಧಿಕೃತ ಜಾಲತಾಣ ನೋಡಿ</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+
+<h2 style="color:var(--green-deep);margin-bottom:0.75rem;">ಪ್ರಮುಖ ಕೃಷಿ ನೀತಿಗಳು (Government Policies)</h2>
+<div class="grid grid-2">
+  {% for p in policies %}
+    <div class="card">
+      <span class="pill pill-brown">{{ p.department_kn }}</span>
+      <h3 style="margin:0.5rem 0 0.25rem;color:var(--green-deep);">{{ p.title_kn }}</h3>
+      <p style="font-size:0.91rem;">{{ p.summary_kn }}</p>
+      <div style="white-space:pre-line;font-size:0.89rem;background:#fafcf9;padding:0.7rem;border-radius:10px;">{{ p.key_points_kn }}</div>
+      <div style="margin-top:0.6rem;font-size:0.78rem;color:var(--text-muted);">
+        ಪರಿಶೀಲಿಸಿದ ದಿನಾಂಕ: <strong>{{ p.last_verified_date }}</strong> • <a href="{{ p.official_source_url }}" target="_blank" rel="noopener noreferrer">Official Link</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

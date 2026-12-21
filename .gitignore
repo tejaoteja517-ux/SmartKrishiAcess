@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.instance_secret
+logs/
+*.log
+uploads/*
+!uploads/.gitkeep
+database/backups/
+database/*.db-shm
+database/*.db-wal
+static/audio/tts/

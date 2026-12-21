@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Smart Krishi Access — Multilingual Agricultural Transparency Platform{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="pill">🌾 ಕರ್ನಾಟಕ ರೈತರ ಡಿಜಿಟಲ್ ಕೃಷಿ ಸಹಾಯಕ • 100% Rule-Based &amp; Local DB</span>
+    <h1 style="font-size:2.25rem;line-height:1.25;margin:0.85rem 0 0.7rem;">
+      ಕನ್ನಡದಲ್ಲಿ ಬೆಳೆ ಬೆಲೆ, ಎಪಿಎಂಸಿ ಹೋಲಿಕೆ ಮತ್ತು ಕೃಷಿ ಮಾಹಿತಿ — ಈಗ ನಿಮ್ಮ ಕೈಯಲ್ಲಿ!
+    </h1>
+    <p style="font-size:1.06rem;opacity:0.94;max-width:660px;margin-bottom:1.4rem;">
+      Check daily APMC crop prices across Karnataka districts, compare markets side-by-side, ask questions in Kannada by voice or text, and access verified government schemes—powered entirely by local database queries and deterministic Kannada query understanding.
+    </p>
+    <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+      <a href="/login" class="btn btn-gold">🚜 ರೈತ ಲಾಗಿನ್ / ನೋಂದಣಿ (Farmer Login)</a>
+      <a href="/admin/login" class="btn btn-outline" style="background:rgba(255,255,255,0.92);">🔐 ನಿರ್ವಾಹಕ ಪೋರ್ಟಲ್ (Admin)</a>
+    </div>
+  </div>
+</section>
+
+<section style="margin-top:2rem;">
+  <h2 style="color:var(--green-deep);margin-bottom:0.9rem;">ಪ್ರಮುಖ ಸೌಲಭ್ಯಗಳು (Key Features)</h2>
+  <div class="grid grid-4">
+    <div class="card card-hover">
+      <div style="font-size:1.8rem;">🎙️</div>
+      <h3 style="margin:0.4rem 0;">ಕನ್ನಡ ಧ್ವನಿ ಸಹಾಯಕ</h3>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Ask in Kannada or Kanglish by voice or text. Edit recognized transcripts with dictionary correction and listen to Kannada answers.</p>
+    </div>
+    <div class="card card-hover">
+      <div style="font-size:1.8rem;">📊</div>
+      <h3 style="margin:0.4rem 0;">ಎಪಿಎಂಸಿ ಬೆಲೆ ಹೋಲಿಕೆ</h3>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Compare Minimum, Maximum, and Modal prices across Karnataka APMC yards with clear spread &amp; transport cost guidance.</p>
+    </div>
+    <div class="card card-hover">
+      <div style="font-size:1.8rem;">📍</div>
+      <h3 style="margin:0.4rem 0;">ಜಿಲ್ಲಾ ಆಧಾರಿತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</h3>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Instant district-specific dashboard after quick login with just Name, Mobile Number, and District.</p>
+    </div>
+    <div class="card card-hover">
+      <div style="font-size:1.8rem;">🏛️</div>
+      <h3 style="margin:0.4rem 0;">ಸರ್ಕಾರಿ ಯೋಜನೆ ಮತ್ತು ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿ</h3>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Verified scheme eligibility, benefits, documents, soil/pest/irrigation guides, and price threshold alerts.</p>
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-top:1.8rem;">
+  <div class="card card-cream">
+    <span class="pill pill-green">How It Works</span>
+    <h3 style="margin:0.6rem 0;color:var(--green-deep);">ಕನ್ನಡ ಸಹಾಯಕ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ?</h3>
+    <ol style="padding-left:1.25rem;color:var(--text-dark);margin:0;">
+      <li><strong>ಸರಳ ಲಾಗಿನ್:</strong> ಹೆಸರು, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ನಿಮ್ಮ ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ (ಪಾಸ್‌ವರ್ಡ್ ಅಗತ್ಯವಿಲ್ಲ).</li>
+      <li><strong>ಧ್ವನಿ ಅಥವಾ ಪಠ್ಯ ಪ್ರಶ್ನೆ:</strong> "ಇವತ್ತಿನ ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟು?" ಅಥವಾ "ಶಿವಮೊಗ್ಗದಲ್ಲಿ ಎಷ್ಟು?" ಎಂದು ಕೇಳಿ.</li>
+      <li><strong>ತತ್‌ಕ್ಷಣದ ಡೇಟಾಬೇಸ್ ಉತ್ತರ:</strong> ನಿಯಮಾಧಾರಿತ ಕನ್ನಡ ಪದ ವಿಶ್ಲೇಷಣೆ + ನೇರ SQL ಡೇಟಾಬೇಸ್ ಹುಡುಕಾಟ.</li>
+      <li><strong>ಧ್ವನಿ ಉತ್ತರ (TTS):</strong> ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರವನ್ನು ಓದಿ ಕೇಳಿ ಮತ್ತು ಮಾರುಕಟ್ಟೆಗಳನ್ನು ಹೋಲಿಸಿ.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="pill pill-brown">Voice &amp; APMC Showcase</span>
+    <h3 style="margin:0.6rem 0;color:var(--green-deep);">ಪ್ರಮುಖ ಬೆಳೆಗಳು (Covered Crops)</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem;margin-top:0.7rem;">
+      {% for c in popular_crops %}
+        <div style="display:flex;align-items:center;gap:0.5rem;padding:0.45rem;border:1px solid var(--border-soft);border-radius:10px;background:#fafcf9;">
+          <img src="{{ c.image_path }}" alt="{{ c.name_en }}" style="width:36px;height:36px;border-radius:8px;" />
+          <div>
+            <div style="font-weight:700;font-size:0.86rem;">{{ c.name_kn }}</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">{{ c.name_en }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.85rem;">
+      ಮಾರುಕಟ್ಟೆ ದರಗಳ ಮೂಲ: Agmarknet ಹಾಗೂ ನಿರ್ವಾಹಕರು ನವೀಕರಿಸಿದ ಎಪಿಎಂಸಿ ದರಗಳು (Admin Updated).
+    </p>
+  </div>
+</section>
+{% endblock %}

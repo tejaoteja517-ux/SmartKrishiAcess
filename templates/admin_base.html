@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Admin Portal — Smart Krishi Access{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar" style="background:#163829;border-bottom:1px solid #2d6a4f;">
+    <div class="topbar-inner">
+      <a href="/admin/dashboard" class="brand" style="color:#fff;">
+        <div class="brand-badge" style="background:#d99b26;color:#16241c;">🛡️</div>
+        <div>
+          <div style="font-size:1.02rem;">Smart Krishi Admin</div>
+          <div style="font-size:0.72rem;opacity:0.8;">Live Database Synchronization Portal</div>
+        </div>
+      </a>
+      {% if admin %}
+        <nav class="nav-links">
+          <a href="/admin/dashboard" class="nav-link" style="color:#fff;{% if active_admin_page=='dashboard' %}background:#2d6a4f;{% endif %}">Dashboard</a>
+          <a href="/admin/prices" class="nav-link" style="color:#fff;{% if active_admin_page=='prices' %}background:#2d6a4f;{% endif %}">Daily Prices &amp; CSV</a>
+          <a href="/admin/catalog" class="nav-link" style="color:#fff;{% if active_admin_page=='catalog' %}background:#2d6a4f;{% endif %}">Crops, Aliases &amp; APMCs</a>
+          <a href="/admin/knowledge" class="nav-link" style="color:#fff;{% if active_admin_page=='knowledge' %}background:#2d6a4f;{% endif %}">Agri Info, FAQs &amp; Schemes</a>
+          <a href="/admin/history" class="nav-link" style="color:#fff;{% if active_admin_page=='history' %}background:#2d6a4f;{% endif %}">Update History</a>
+          <a href="/admin/backup" class="btn btn-gold btn-sm">DB Backup</a>
+          <a href="/" class="nav-link" style="color:#d8f3dc;">Farmer View</a>
+          <a href="/admin/logout" class="nav-link" style="color:#ffb4a2;">Logout</a>
+        </nav>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
