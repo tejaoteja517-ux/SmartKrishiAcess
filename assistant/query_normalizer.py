@@ -103,9 +103,10 @@ def normalize_query(raw_text: str) -> NormalizedQuery:
     # Unicode NFC + remove invisible zero-width joiners/spaces
     text = unicodedata.normalize("NFC", raw_text)
     text = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", text)
-    # Replace common punctuation with spaces while preserving hyphens in YYYY-MM-DD dates
+    # Replace common punctuation with spaces while preserving date separators.
+    # Slash/dot-preservation allows DD/MM/YYYY and DD.MM.YYYY dates to reach entity extraction.
     text = re.sub(r"(?<!\d)-|-(?!\d)", " ", text)
-    text = re.sub(r"[?？!！,，.。;；:：\"'()\[\]{}/\\|@#\$%\^&\*_+~`]+", " ", text)
+    text = re.sub(r"[?？!！,，。;；:：\"'()\[\]{}\\|@#\$%\^&\*_+~`]+", " ", text)
     cleaned = re.sub(r"\s+", " ", text).strip()
 
     # Lowercase ASCII parts while keeping Kannada intact

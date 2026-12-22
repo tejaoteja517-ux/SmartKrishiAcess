@@ -83,6 +83,25 @@ def generate_response(
 
     # Current price / district price / APMC price
     if intent in ("current_crop_price", "crop_price_by_district", "apmc_specific_price"):
+        if status in ("ok", "ok_district_summary"):
+            crop_id = effective.get("crop_id")
+            apmc_id = effective.get("apmc_id")
+            target_date = effective.get("target_date")
+            retrieved["records"] = [
+                record for record in retrieved.get("records", [])
+                if (not crop_id or record.get("crop_id") == crop_id)
+                and (not apmc_id or record.get("apmc_id") == apmc_id)
+                and (not target_date or ":" in target_date or record.get("price_date") == target_date)
+                and (
+                    not target_date
+                    or ":" not in target_date
+                    or target_date.split(":", 1)[0] <= record.get("price_date", "")
+                    <= target_date.split(":", 1)[1]
+                )
+            ]
+            if not retrieved["records"]:
+                status = "unavailable"
+
         if status == "ok_district_summary":
             records = retrieved["records"]
             lines = [_format_price_line(r, today_str) for r in records[:4]]

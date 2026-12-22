@@ -98,6 +98,46 @@ def test_all_intents_and_honest_unavailable_handling(isolated_db):
     assert "ಲಭ್ಯವಿಲ್ಲ" in unavail_r["answer_kn"]
 
 
+def test_apmc_query_is_strict_to_crop_and_date(isolated_db):
+    from assistant.assistant_service import process_farmer_query
+    from assistant.date_utils import kolkata_today
+
+    target_date = kolkata_today().isoformat()
+    result = process_farmer_query(
+        f"ಬಂಡಿಪಾಳ್ಯ ಎಪಿಎಂসি ಟೊಮೇಟೊ ಬೆಲೆ {target_date}",
+        session_key="t-strict-apmc",
+        farmer_id=None,
+        farmer_default_district_id=None,
+    )
+
+    cards = result.get("cards", [])
+    assert cards
+    assert all(card["crop_en"] == "Tomato" for card in cards)
+    assert all(card["apmc_en"] == "Bandipalya APMC Mysuru" for card in cards)
+    assert all(card["price_date"] == target_date for card in cards)
+
+
+def test_explicit_past_date_is_not_replaced_by_today(isolated_db):
+    from assistant.assistant_service import process_farmer_query
+    from datetime import timedelta
+    from assistant.date_utils import kolkata_today
+
+    target_date = (kolkata_today() - timedelta(days=3)).isoformat()
+    result = process_farmer_query(
+        f"Tomato Bandipalya APMC price {target_date}",
+        session_key="t-explicit-date",
+        farmer_id=None,
+        farmer_default_district_id=None,
+    )
+
+    assert result["response_type"] == "answer"
+    cards = result.get("cards", [])
+    assert cards
+    assert all(card["crop_en"] == "Tomato" for card in cards)
+    assert all(card["apmc_en"] == "Bandipalya APMC Mysuru" for card in cards)
+    assert all(card["price_date"] == target_date for card in cards)
+
+
 def test_assistant_api_endpoint_for_logged_in_farmer(client: TestClient):
     client.post("/login", data={"name": "ರಮೇಶ್", "mobile": "9876543210", "district_id": 1})
     resp = client.post("/api/assistant/ask", json={"query": "ಇವತ್ತು ಟೊಮೇಟೊ ಬೆಲೆ ಎಷ್ಟು?"})

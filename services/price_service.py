@@ -243,9 +243,9 @@ def upsert_crop_price(
         existing = conn.execute(
             """
             SELECT * FROM daily_crop_prices
-            WHERE crop_id = ? AND apmc_id = ? AND price_date = ? AND unit = ?
+            WHERE crop_id = ? AND apmc_id = ? AND price_date = ?
             """,
-            (crop_id, apmc_id, price_date, unit),
+            (crop_id, apmc_id, price_date),
         ).fetchone()
 
         if existing:
@@ -254,6 +254,7 @@ def upsert_crop_price(
                 """
                 UPDATE daily_crop_prices
                 SET min_price = ?, max_price = ?, modal_price = ?,
+                    unit = ?,
                     source_id = ?, source_label = ?, is_sample_data = ?,
                     updated_by_admin_id = ?, updated_at = datetime('now', 'localtime')
                 WHERE id = ?
@@ -262,6 +263,7 @@ def upsert_crop_price(
                     min_price,
                     max_price,
                     modal_price,
+                    unit,
                     source_id,
                     source_label,
                     1 if is_sample_data else 0,

@@ -84,7 +84,8 @@ def extract_entities(nq: NormalizedQuery, snap: DictionarySnapshot) -> Extracted
         entities.my_district_requested = True
 
     # 3. Date extraction (explicit YYYY-MM-DD or relative Kannada/English keywords)
-    iso_match = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", nq.cleaned_text)
+    iso_match = re.search(r"\b(20\d{2}(?:-|/)\d{2}(?:-|/)\d{2})\b", nq.cleaned_text)
+    dmy_alt_match = re.search(r"\b(\d{2}[/\.]\d{2}[/\.]20\d{2})\b", nq.cleaned_text)
     dmy_range_match = re.search(
         r"\b(\d{2}-\d{2}-20\d{2})\s*(?:ರಿಂದ|-)\s*(\d{2}-\d{2}-20\d{2})\b",
         nq.cleaned_text,
@@ -102,12 +103,32 @@ def extract_entities(nq: NormalizedQuery, snap: DictionarySnapshot) -> Extracted
         try:
             entities.target_date = datetime.strptime(dmy_match.group(1), "%d-%m-%Y").date().isoformat()
             entities.date_label = dmy_match.group(1)
+            if entities.target_date < kolkata_today().isoformat():
+                entities.is_historical_request = True
+        except ValueError:
+            pass
+    elif dmy_alt_match:
+        try:
+            raw_date = dmy_alt_match.group(1)
+            for date_format in ("%d/%m/%Y", "%d.%m.%Y"):
+                try:
+                    entities.target_date = datetime.strptime(raw_date, date_format).date().isoformat()
+                    entities.date_label = raw_date
+                    break
+                except ValueError:
+                    pass
+            if entities.target_date and entities.target_date < kolkata_today().isoformat():
+                entities.is_historical_request = True
         except ValueError:
             pass
     elif iso_match:
-        entities.target_date = iso_match.group(1)
+        raw_date = iso_match.group(1).replace("/", "-")
+        try:
+            entities.target_date = datetime.strptime(raw_date, "%Y-%m-%d").date().isoformat()
+        except ValueError:
+            entities.target_date = None
         entities.date_label = iso_match.group(1)
-        if entities.target_date < kolkata_today().isoformat():
+        if entities.target_date and entities.target_date < kolkata_today().isoformat():
             entities.is_historical_request = True
     today = kolkata_today()
     if not entities.target_date:

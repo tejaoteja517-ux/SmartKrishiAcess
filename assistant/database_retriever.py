@@ -55,39 +55,23 @@ def retrieve_for_intent(
         if not crop_id:
             return {"status": "needs_crop", "crop": None, "district": district, "apmc": apmc}
         with get_db() as conn:
-            if district_id:
-                rows = conn.execute(
-                    """
-                    SELECT p.*, c.name_kn AS crop_kn, c.name_en AS crop_en,
-                           a.name_kn AS apmc_kn, a.name_en AS apmc_en,
-                           d.name_kn AS district_kn, d.name_en AS district_en
-                    FROM daily_crop_prices p
-                    JOIN crops c ON c.id = p.crop_id
-                    JOIN apmc_markets a ON a.id = p.apmc_id
-                    JOIN districts d ON d.id = p.district_id
-                    WHERE p.crop_id = ? AND p.apmc_id = ?
-                      AND p.district_id = ?
-                      AND p.price_date >= ? AND p.price_date <= ?
-                    ORDER BY p.price_date DESC, p.updated_at DESC
-                    """,
-                    (crop_id, apmc_id, district_id, start_date, end_date),
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    """
-                    SELECT p.*, c.name_kn AS crop_kn, c.name_en AS crop_en,
-                           a.name_kn AS apmc_kn, a.name_en AS apmc_en,
-                           d.name_kn AS district_kn, d.name_en AS district_en
-                    FROM daily_crop_prices p
-                    JOIN crops c ON c.id = p.crop_id
-                    JOIN apmc_markets a ON a.id = p.apmc_id
-                    JOIN districts d ON d.id = p.district_id
-                    WHERE p.crop_id = ? AND p.apmc_id = ?
-                      AND p.price_date >= ? AND p.price_date <= ?
-                    ORDER BY p.price_date DESC, p.updated_at DESC
-                    """,
-                    (crop_id, apmc_id, start_date, end_date),
-                ).fetchall()
+            # An explicitly mentioned APMC is the authoritative market scope. District
+            # context/defaults must not exclude a valid record from that APMC.
+            rows = conn.execute(
+                """
+                SELECT p.*, c.name_kn AS crop_kn, c.name_en AS crop_en,
+                       a.name_kn AS apmc_kn, a.name_en AS apmc_en,
+                       d.name_kn AS district_kn, d.name_en AS district_en
+                FROM daily_crop_prices p
+                JOIN crops c ON c.id = p.crop_id
+                JOIN apmc_markets a ON a.id = p.apmc_id
+                JOIN districts d ON d.id = p.district_id
+                WHERE p.crop_id = ? AND p.apmc_id = ?
+                  AND p.price_date >= ? AND p.price_date <= ?
+                ORDER BY p.price_date DESC, p.updated_at DESC
+                """,
+                (crop_id, apmc_id, start_date, end_date),
+            ).fetchall()
         return {
             "status": "ok" if rows else "unavailable",
             "records": [dict(r) for r in rows],

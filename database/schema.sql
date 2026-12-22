@@ -104,7 +104,7 @@ CREATE TABLE IF NOT EXISTS daily_crop_prices (
     FOREIGN KEY (apmc_id) REFERENCES apmc_markets(id) ON DELETE RESTRICT,
     FOREIGN KEY (source_id) REFERENCES data_sources(id) ON DELETE SET NULL,
     FOREIGN KEY (updated_by_admin_id) REFERENCES admin_users(id) ON DELETE SET NULL,
-    UNIQUE (crop_id, apmc_id, price_date, unit)
+    UNIQUE (crop_id, apmc_id, price_date)
 );
 
 CREATE TABLE IF NOT EXISTS price_update_history (
